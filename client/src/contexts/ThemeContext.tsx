@@ -24,7 +24,13 @@ export function ThemeProvider({
   const [theme, setTheme] = useState<Theme>(() => {
     if (switchable) {
       const stored = localStorage.getItem("theme");
-      return (stored as Theme) || defaultTheme;
+      if (stored === "light" || stored === "dark") return stored;
+      // First launch: follow the device's own light/dark setting instead of
+      // forcing one scheme — matches how standard apps behave.
+      if (typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: light)").matches) {
+        return "light";
+      }
+      return defaultTheme;
     }
     return defaultTheme;
   });

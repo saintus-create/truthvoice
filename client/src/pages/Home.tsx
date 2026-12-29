@@ -385,7 +385,9 @@ export default function Home() {
 
       {/* ===== Floating bottom stack: dialogue pill + pill navigation bar ===== */}
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-44 bg-gradient-to-t from-[var(--md-surface)] via-[color-mix(in_srgb,var(--md-surface)_72%,transparent)] to-transparent" />
         <div className="mx-auto w-full max-w-3xl px-4">
+          {dialogue.tone !== "idle" && (
           <div
             role="status"
             aria-live="polite"
@@ -398,7 +400,7 @@ export default function Home() {
             style={dialogueColor ? { color: dialogueColor } : undefined}
           >
             <span style={dialogueColor ? { color: dialogueColor } : undefined} className="flex shrink-0 items-center">{dialogue.icon}</span>
-            <p className="min-w-0 flex-1 truncate text-sm" title={dialogue.text}>{dialogue.text}</p>
+            <p className="min-w-0 flex-1 text-sm leading-snug line-clamp-2" title={dialogue.text}>{dialogue.text}</p>
             {dialogue.tone === "error" && (
               <button type="button" aria-label="Dismiss message" onClick={() => setError(null)} className="shrink-0 opacity-70 transition hover:opacity-100">
                 <MaterialIcon name="close" className="text-[18px]" />
@@ -415,6 +417,8 @@ export default function Home() {
               </button>
             )}
           </div>
+
+          )}
 
           {/* Navigation: collapsed to a small glass handle by default.
               Tap to expand the full pill bar; choosing a destination
