@@ -39,6 +39,9 @@ export function StressGauge({ result }: { result: AnalysisResult }) {
         <span className="m3-full mt-1.5 px-3 py-1 text-sm font-medium" style={{ backgroundColor: `color-mix(in srgb, ${color} 18%, transparent)`, color }}>
           {result.bandLabel}
         </span>
+        <span className="mono mt-1.5 text-xs tabular-nums text-[var(--md-outline)]">
+          likely {result.scoreLo}–{result.scoreHi}
+        </span>
       </div>
     </div>
   );

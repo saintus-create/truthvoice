@@ -100,7 +100,7 @@ export function PitchChart({ frames, result }: { frames: PitchFrame[]; result: A
     ctx.stroke();
 
     ctx.fillStyle = muted;
-    ctx.fillText("pitch contour — gaps = silence / unvoiced", 34, h - 4);
+    ctx.fillText("pitch contour — gaps = silence / unvoiced", 44, h - 4);
   }, [frames, result]);
 
   return <canvas ref={ref} className="h-36 w-full" role="img" aria-label="Pitch contour chart" />;

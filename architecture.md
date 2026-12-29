@@ -12,11 +12,15 @@ Browser-based lie-detecting audio app (exploratory vocal-stress analyzer). Recor
 6. **Built-in samples** — two synthesized clips generated in-browser (calm steady vs. stressed trembling) so anyone can try instantly with no mic/file.
 7. **Optional transcript** — textarea for filler/hedge-word analysis (um, uh, like, maybe…).
 
-## Analysis (`client/src/lib/audioAnalysis.ts`)
-- Decode with `AudioContext.decodeAudioData` (offline copy resampled to 16 kHz mono for speed).
-- Frame analysis (50 ms hop, ~40 ms windows): RMS energy, autocorrelation pitch (80–400 Hz, voiced/unvoiced), spectral centroid.
-- Aggregates: pitch mean/variability/range (semitones), jitter (successive pitch change), tremor (4–12 Hz oscillation energy in detrended pitch), volume variability & dynamic range, hesitation (silence ratio, long-pause count), spectral tension.
-- Weighted stress score 0–100 → bands: Calm (0–34), Mixed signals (35–64), Elevated stress (65–100). Each indicator scored 0–100 with explanatory copy.
+## Analysis (`client/src/lib/audioAnalysis.ts`, v2 calibrated engine)
+- Decode with `AudioContext.decodeAudioData` (offline copy resampled to 16 kHz mono).
+- Frames at 10 ms hop / 45 ms window: RMS, ZCR, Hann FFT features.
+- Pitch via YIN (CMNDF + parabolic interpolation) with per-frame confidence — replaces raw autocorrelation.
+- Glottal-cycle segmentation on voiced runs → true Praat-style jitter local % and shimmer local % (clinical cut-offs 1.04% / 3.81%).
+- Voice quality: CPP (real cepstrum, local-baseline prominence) and HNR (autocorrelation-peak). Spectral tilt (low/high band energy), centroid.
+- Prosody/timing: F0 median/range/variability (semitones), 4–12 Hz tremor-band modulation of F0, pause structure, syllable-nucleus speech rate, recording SNR.
+- Scoring: per-feature logistic evidence anchored to published norms (not linear ramps), weighted by evidence strength for acute stress (F0 elevation strongest; hesitation weakest). Composite 0–100 → Calm (0–34), Mixed (35–64), Elevated (65–100), always shown with an uncertainty interval from voiced amount + SNR + missing features. Each indicator displays its measured value; a raw "Measured acoustics" panel exposes un-scored values.
+- Honest limit (documented in code + UI): voice-stress acoustics measure arousal/tension, not deception; controlled studies show commercial VSA at chance for lie detection.
 - Pitch contour + waveform data returned for canvas rendering.
 
 ## Design — Signal Noir

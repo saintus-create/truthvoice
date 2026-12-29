@@ -61,7 +61,7 @@ export function ResultCard({ result, sourceName, audioUrl, onReset }: Props) {
           <div className="min-w-0 flex-1">
             <p className="m3-label truncate text-[var(--md-on-surface)]">{sourceName}</p>
             <p className="mono text-xs text-[var(--md-on-surface-variant)]">
-              {formatTime(result.duration)} · avg pitch {result.pitchMean ? `${Math.round(result.pitchMean)} Hz` : "—"} · confidence {result.confidence}
+              {formatTime(result.duration)} · pitch {result.measures.f0Median ? `${Math.round(result.measures.f0Median)} Hz` : "—"} · confidence {result.confidence}
             </p>
           </div>
           <button type="button" onClick={() => void share()} className="m3-full m3-state-hover flex shrink-0 items-center gap-1.5 border border-[var(--md-outline)] px-4 py-2 text-xs font-medium text-[var(--md-primary)]">
@@ -126,7 +126,7 @@ export function ResultCard({ result, sourceName, audioUrl, onReset }: Props) {
             {result.indicators.map((ind, i) => (
               <div key={ind.id} className="animate-fade-up rounded-tv-inner bg-[color-mix(in_srgb,var(--md-surface-container)_58%,transparent)] px-4 py-3.5 ring-1 ring-[var(--md-outline-variant)]/40 backdrop-blur-md" style={{ animationDelay: `${i * 90}ms` }}>
                 <div className="flex items-baseline justify-between gap-3">
-                  <h4 className="m3-label text-[var(--md-on-surface)]">{ind.label}</h4>
+                  <h4 className="m3-label text-[var(--md-on-surface)]">{ind.label} <span className="mono ml-1 rounded-md bg-[var(--md-surface-container-high)] px-1.5 py-0.5 text-xs font-medium tabular-nums text-[var(--md-on-surface-variant)]">{ind.value}</span></h4>
                   <span className="mono text-sm font-medium tabular-nums" style={{ color: scoreBandVar(ind.score) }}>{ind.score}<span className="text-[var(--md-outline)]">/100</span></span>
                 </div>
                 <div className="mt-2 h-2 overflow-hidden rounded-full bg-[var(--md-surface-container-highest)]">
@@ -136,6 +136,23 @@ export function ResultCard({ result, sourceName, audioUrl, onReset }: Props) {
                 <p className="mt-0.5 text-tv-label italic text-[var(--md-outline)]">{ind.hint}</p>
               </div>
             ))}
+          </div>
+
+          {/* Measured acoustics — raw values, no scoring */}
+          <div className="mt-4 rounded-tv-inner bg-[color-mix(in_srgb,var(--md-surface-container)_58%,transparent)] p-4 ring-1 ring-[var(--md-outline-variant)]/50 backdrop-blur-md">
+            <h3 className="m3-label mb-2 text-[var(--md-on-surface)]">Measured acoustics</h3>
+            <dl className="mono grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs tabular-nums text-[var(--md-on-surface-variant)] sm:grid-cols-3">
+              <div className="flex justify-between gap-2"><dt>Pitch median</dt><dd className="text-[var(--md-on-surface)]">{Math.round(result.measures.f0Median)} Hz</dd></div>
+              <div className="flex justify-between gap-2"><dt>Pitch range</dt><dd className="text-[var(--md-on-surface)]">{Math.round(result.measures.f0P10)}–{Math.round(result.measures.f0P90)} Hz</dd></div>
+              <div className="flex justify-between gap-2"><dt>Jitter (local)</dt><dd className="text-[var(--md-on-surface)]">{result.measures.jitterLocal !== null ? `${result.measures.jitterLocal.toFixed(2)}%` : "—"}</dd></div>
+              <div className="flex justify-between gap-2"><dt>Shimmer (local)</dt><dd className="text-[var(--md-on-surface)]">{result.measures.shimmerLocal !== null ? `${result.measures.shimmerLocal.toFixed(1)}%` : "—"}</dd></div>
+              <div className="flex justify-between gap-2"><dt>CPP</dt><dd className="text-[var(--md-on-surface)]">{result.measures.cppMedian !== null ? `${result.measures.cppMedian.toFixed(1)} dB` : "—"}</dd></div>
+              <div className="flex justify-between gap-2"><dt>HNR</dt><dd className="text-[var(--md-on-surface)]">{result.measures.hnrMedian !== null ? `${result.measures.hnrMedian.toFixed(1)} dB` : "—"}</dd></div>
+              <div className="flex justify-between gap-2"><dt>Tremor 4–12 Hz</dt><dd className="text-[var(--md-on-surface)]">{result.measures.tremorAmp.toFixed(2)} st</dd></div>
+              <div className="flex justify-between gap-2"><dt>Speech rate</dt><dd className="text-[var(--md-on-surface)]">{result.measures.speechRateWps !== null ? `${result.measures.speechRateWps.toFixed(1)}/s` : "—"}</dd></div>
+              <div className="flex justify-between gap-2"><dt>Recording SNR</dt><dd className="text-[var(--md-on-surface)]">{result.measures.snrDb} dB</dd></div>
+            </dl>
+            <p className="mt-2 text-xs leading-relaxed text-[var(--md-outline)]">Raw measurements from the YIN pitch tracker and cycle analysis — the score above is a calibrated summary of these, with an uncertainty range. Clinical cut-offs: jitter &lt;1.04%, shimmer &lt;3.81%.</p>
           </div>
 
           <button
