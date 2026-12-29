@@ -11,6 +11,19 @@
    Source: m3.material.io/styles/color/system/overview
    Monochrome chrome: near-black/white/grey tonal palette only.
    The sole colour left in the app is semantic — score bands and errors.
+
+   TOKEN SYSTEM (single source of truth — components must reference
+   these tokens, never hard-coded hex/px/rgb values):
+   • Colour      --md-* (surfaces/roles), --tv-* (score bands)
+   • Radius      --tv-radius-full | --tv-radius-card | --tv-radius-inner
+   • Size        --tv-size-icon-btn | --tv-size-play | --tv-size-tile |
+                 --tv-size-listen-target | --tv-size-listen-icon
+   • Type        --tv-text-* (scale), .m3-* helpers, icon steps below
+   • Elevation   --tv-shadow-1/2/3 (faint monochrome), .m3-elev-*
+   • Glass       --tv-glass-* tints/blur, .m3-glass-* surfaces
+   • Motion      --tv-ease-out, --tv-duration-*
+   • Layout      --tv-content-max, --tv-bottom-reserve
+   TS mirror for canvas/SVG: client/src/lib/tokens.ts
    ========================================================================== */
 
 :root {
@@ -84,6 +97,50 @@
   --sidebar-accent-foreground: var(--md-on-surface);
   --sidebar-border: var(--md-outline-variant);
   --sidebar-ring: var(--md-primary);
+  /* ===== Unified design tokens (see header) ===== */
+  /* Radius: the only two shapes — full (tap targets) + rounded square (content) */
+  --tv-radius-full: 9999px;
+  --tv-radius-card: 28px;
+  --tv-radius-inner: 16px;
+  /* Sizes: one ladder */
+  --tv-size-icon-btn: 2.5rem;        /* 40px icon buttons */
+  --tv-size-play: 3rem;              /* 48px play button */
+  --tv-size-tile: 3.5rem;            /* 56px content tiles */
+  --tv-size-listen-target: 7.5rem;   /* 120px invisible tap target */
+  --tv-size-listen-icon: 3rem;       /* 48px centre glyph */
+  /* Type scale */
+  --tv-text-display: clamp(2.4rem, 6vw, 3.5rem);
+  --tv-text-hero: 1.75rem;           /* mobile hero heading */
+  --tv-text-headline: 1.5rem;
+  --tv-text-title: 1.375rem;
+  --tv-text-body: 1rem;
+  --tv-text-label: 0.875rem;
+  --tv-text-caption: 0.6875rem;      /* 11px microcopy / badges */
+  --tv-icon-lg: 24px;                /* standalone icons */
+  --tv-icon-md: 20px;                /* icons beside text */
+  --tv-icon-sm: 18px;                /* icons inside buttons */
+  --tv-icon-xs: 16px;                /* icons inside small buttons */
+  /* Elevation: faint monochrome only (5-10% black) */
+  --tv-shadow-1: 0 1px 2px rgb(0 0 0 / 0.06), 0 1px 3px 1px rgb(0 0 0 / 0.03);
+  --tv-shadow-2: 0 1px 2px rgb(0 0 0 / 0.06), 0 2px 6px 2px rgb(0 0 0 / 0.04);
+  --tv-shadow-3: 0 4px 8px 3px rgb(0 0 0 / 0.04), 0 1px 3px rgb(0 0 0 / 0.06);
+  --tv-glow-gauge: 0 0 8px rgb(0 0 0 / 0.12);
+  /* Glass */
+  --tv-glass-blur: blur(20px) saturate(1.5);
+  --tv-glass-highlight: inset 0 1px 0 0 rgb(255 255 255 / 0.08);
+  --tv-glass-shadow: 0 6px 24px rgb(0 0 0 / 0.08);
+  --tv-glass-strong-shadow: 0 8px 28px rgb(0 0 0 / 0.10);
+  --tv-glass-card-shadow: 0 6px 24px rgb(0 0 0 / 0.07);
+  /* Motion */
+  --tv-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --tv-duration-fast: 150ms;
+  --tv-duration-med: 300ms;
+  --tv-duration-slow: 500ms;
+  /* Layout */
+  --tv-content-max: 64rem;
+  --tv-bottom-reserve: 10rem;
+  /* Scrim behind the fixed bottom stack */
+  --tv-scrim: linear-gradient(to top, var(--md-surface), color-mix(in srgb, var(--md-surface) 72%, transparent), transparent);
 }
 
 .dark {
@@ -105,9 +162,9 @@
   --md-error-container: #8c1d18;
   --md-on-error-container: #f9dedc;
   --md-surface: #0b0b0c;
-  --md-on-surface: #e6e0e9;
-  --md-surface-variant: #49454f;
-  --md-on-surface-variant: #cac4d0;
+  --md-on-surface: #f2f2f3;
+  --md-surface-variant: #232426;
+  --md-on-surface-variant: #b9bbbe;
   --md-surface-container-lowest: #080809;
   --md-surface-container-low: #17181a;
   --md-surface-container: #1e1f21;
@@ -123,7 +180,31 @@
   --tv-elevated: #ffb4ab;
 }
 
+
+
 @theme inline {
+  /* Token-backed utilities: rounded-tv-card/inner, size-tv-*, text-tv-*, shadow-tv-*, ease-tv-out */
+  --radius-tv-card: var(--tv-radius-card);
+  --radius-tv-inner: var(--tv-radius-inner);
+  --size-tv-icon-btn: var(--tv-size-icon-btn);
+  --size-tv-play: var(--tv-size-play);
+  --size-tv-tile: var(--tv-size-tile);
+  --size-tv-listen: var(--tv-size-listen-target);
+  --text-tv-display: var(--tv-text-display);
+  --text-tv-hero: var(--tv-text-hero);
+  --text-tv-headline: var(--tv-text-headline);
+  --text-tv-title: var(--tv-text-title);
+  --text-tv-body: var(--tv-text-body);
+  --text-tv-label: var(--tv-text-label);
+  --text-tv-caption: var(--tv-text-caption);
+  --shadow-tv-1: var(--tv-shadow-1);
+  --shadow-tv-2: var(--tv-shadow-2);
+  --shadow-tv-3: var(--tv-shadow-3);
+  --ease-tv-out: var(--tv-ease-out);
+  --animate-tv-ring: ring-expand 2.2s ease-out infinite;
+  --animate-tv-ring-slow: ring-expand 3.4s ease-out infinite;
+  --animate-tv-breathe: breathe 3.2s ease-in-out infinite;
+  --animate-tv-fade-up: fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -179,11 +260,11 @@
 }
 
 /* Material Design 3 type scale helpers */
-.m3-display { font-size: clamp(2.4rem, 6vw, 3.5rem); line-height: 1.12; letter-spacing: -0.02em; font-weight: 500; }
-.m3-headline { font-size: 1.5rem; line-height: 1.3; font-weight: 500; }
-.m3-title { font-size: 1.375rem; line-height: 1.4; font-weight: 500; }
-.m3-label { font-size: 0.875rem; line-height: 1.43; font-weight: 500; letter-spacing: 0.01em; }
-.m3-body { font-size: 1rem; line-height: 1.5; }
+.m3-display { font-size: var(--tv-text-display); line-height: 1.12; letter-spacing: -0.02em; font-weight: 500; }
+.m3-headline { font-size: var(--tv-text-headline); line-height: 1.3; font-weight: 500; }
+.m3-title { font-size: var(--tv-text-title); line-height: 1.4; font-weight: 500; }
+.m3-label { font-size: var(--tv-text-label); line-height: 1.43; font-weight: 500; letter-spacing: 0.01em; }
+.m3-body { font-size: var(--tv-text-body); line-height: 1.5; }
 .mono { font-family: "Roboto Mono", ui-monospace, monospace; }
 
 /* Official Material Symbols (Material Design 3 icons) */
@@ -209,20 +290,20 @@
    1. Full (pill/circle): everything you tap — buttons, icon buttons,
       nav, inputs, progress bars, badges, and the Listen circle.
    2. Rounded square: everything that holds content — cards/panels at
-      28px (.m3-card), tiles and inner panels at 16px (rounded-2xl).
+      28px (.m3-card / rounded-tv-card), tiles and inner panels at 16px (rounded-tv-inner).
    Sizes likewise come from one ladder: 40px icon buttons, 48px play
    button, 56px content tiles, 176px Listen circle; icons are 24px
    (20px next to text, 64px inside the Listen circle). */
-.m3-card { border-radius: 28px; }
-.m3-full { border-radius: 9999px; }
+.m3-card { border-radius: var(--tv-radius-card); }
+.m3-full { border-radius: var(--tv-radius-full); }
 
 /* M3 elevation (shadow) tokens */
-.m3-elev-1 { box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 1px 3px 1px rgb(0 0 0 / 0.03); }
-.m3-elev-2 { box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 2px 6px 2px rgb(0 0 0 / 0.04); }
-.m3-elev-3 { box-shadow: 0 4px 8px 3px rgb(0 0 0 / 0.04), 0 1px 3px rgb(0 0 0 / 0.06); }
+.m3-elev-1 { box-shadow: var(--tv-shadow-1); }
+.m3-elev-2 { box-shadow: var(--tv-shadow-2); }
+.m3-elev-3 { box-shadow: var(--tv-shadow-3); }
 
 /* State-layer hover (M3: 8% overlay of the content color) */
-.m3-state-hover { transition: background-color 0.15s ease; }
+.m3-state-hover { transition: background-color var(--tv-duration-fast) ease; }
 .m3-state-hover:hover { background-color: color-mix(in srgb, currentColor 8%, transparent); }
 
 @keyframes ring-expand {
@@ -246,16 +327,22 @@
   50% { left: 92%; }
   100% { left: 4%; }
 }
-.animate-ring { animation: ring-expand 2.2s ease-out infinite; }
-.animate-ring-slow { animation: ring-expand 3.4s ease-out infinite; }
-.animate-breathe { animation: breathe 3.2s ease-in-out infinite; }
-.animate-fade-up { animation: fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-ring { animation: var(--animate-tv-ring); }
+.animate-ring-slow { animation: var(--animate-tv-ring-slow); }
+.animate-breathe { animation: var(--animate-tv-breathe); }
+.animate-fade-up { animation: var(--animate-tv-fade-up); }
 .eq-bar { transform-origin: center; animation: eq-bounce 0.9s ease-in-out infinite; }
 .scan-line { animation: scan-sweep 1.6s ease-in-out infinite; }
 
 .indicator-bar { transition: width 1s cubic-bezier(0.22, 1, 0.36, 1); }
 
 input::placeholder, textarea::placeholder { color: var(--md-outline); }
+
+/* Icon size steps — use these instead of text-[NNpx] on MaterialIcon */
+.tv-icon-lg { font-size: var(--tv-icon-lg); }
+.tv-icon-md { font-size: var(--tv-icon-md); }
+.tv-icon-sm { font-size: var(--tv-icon-sm); }
+.tv-icon-xs { font-size: var(--tv-icon-xs); }
 
 /* ===== Material glass (M3 frosted surfaces) =====
    Translucent surface-container colors + backdrop blur/saturation,
@@ -264,24 +351,24 @@ input::placeholder, textarea::placeholder { color: var(--md-outline); }
    surface where backdrop-filter is unavailable. */
 .m3-glass {
   background-color: color-mix(in srgb, var(--md-surface-container-high) 58%, transparent);
-  -webkit-backdrop-filter: blur(18px) saturate(1.5);
-  backdrop-filter: blur(18px) saturate(1.5);
+  -webkit-backdrop-filter: var(--tv-glass-blur);
+  backdrop-filter: var(--tv-glass-blur);
   border: 1px solid transparent;
-  box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.08), 0 6px 24px rgb(0 0 0 / 0.08);
+  box-shadow: var(--tv-glass-highlight), var(--tv-glass-shadow);
 }
 .m3-glass-strong {
   background-color: color-mix(in srgb, var(--md-surface-container-highest) 72%, transparent);
   -webkit-backdrop-filter: blur(24px) saturate(1.6);
   backdrop-filter: blur(24px) saturate(1.6);
   border: 1px solid transparent;
-  box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.10), 0 8px 28px rgb(0 0 0 / 0.10);
+  box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.10), var(--tv-glass-strong-shadow);
 }
 .m3-glass-card {
   background-color: color-mix(in srgb, var(--md-surface-container-low) 52%, transparent);
   -webkit-backdrop-filter: blur(20px) saturate(1.45);
   backdrop-filter: blur(20px) saturate(1.45);
   border: 1px solid transparent;
-  box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.07), 0 6px 24px rgb(0 0 0 / 0.07);
+  box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.07), var(--tv-glass-card-shadow);
 }
 .m3-glass-disc {
   background:

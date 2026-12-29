@@ -96,8 +96,8 @@ export function InputHub({ onFile, onSample, busy, error, onClearError }: Props)
       >
         {/* Drop + browse */}
         <div className="flex flex-col items-center gap-3 text-center">
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--md-secondary-container)] text-[var(--md-on-secondary-container)]">
-            <MaterialIcon name="cloud_upload" className="text-[24px]" />
+          <span className="flex size-tv-tile items-center justify-center rounded-full bg-[var(--md-secondary-container)] text-[var(--md-on-secondary-container)]">
+            <MaterialIcon name="cloud_upload" className="tv-icon-lg" />
           </span>
           <p className="m3-body text-[var(--md-on-surface)]">
             {dragOver ? "Drop it — we've got it." : <>Drag &amp; drop an audio file anywhere,<br className="hidden sm:block" /> or browse your device</>}
@@ -108,10 +108,10 @@ export function InputHub({ onFile, onSample, busy, error, onClearError }: Props)
             onClick={() => fileRef.current?.click()}
             className="m3-full m3-state-hover bg-[var(--md-secondary-container)] px-5 py-2.5 text-sm font-medium text-[var(--md-on-secondary-container)] transition hover:bg-[var(--md-surface-container-high)] disabled:opacity-50"
           >
-            <MaterialIcon name="audio_file" className="mr-2 inline-block align-[-3px] text-[18px]" />
+            <MaterialIcon name="audio_file" className="mr-2 inline-block align-[-3px] tv-icon-sm" />
             Choose audio file
           </button>
-          <p className="mono text-[11px] text-[var(--md-outline)]">MP3 · WAV · M4A · OGG · WebM · FLAC — video files work too, we just take the sound</p>
+          <p className="mono text-tv-caption text-[var(--md-outline)]">MP3 · WAV · M4A · OGG · WebM · FLAC — video files work too, we just take the sound</p>
           <input
             ref={fileRef}
             type="file"
@@ -124,7 +124,7 @@ export function InputHub({ onFile, onSample, busy, error, onClearError }: Props)
 
         <div className="my-5 flex items-center gap-3">
           <span className="h-px flex-1 bg-[var(--md-outline-variant)]" />
-          <span className="mono text-[11px] uppercase tracking-wider text-[var(--md-outline)]">Link · Clipboard · Samples</span>
+          <span className="mono text-tv-caption uppercase tracking-wider text-[var(--md-outline)]">Link · Clipboard · Samples</span>
           <span className="h-px flex-1 bg-[var(--md-outline-variant)]" />
         </div>
 
@@ -132,7 +132,7 @@ export function InputHub({ onFile, onSample, busy, error, onClearError }: Props)
         <form onSubmit={(e) => { e.preventDefault(); void loadUrl(); }} className="flex flex-col gap-2 sm:flex-row">
           <label className="sr-only" htmlFor="audio-url">Paste an audio link</label>
           <div className="relative flex-1">
-            <MaterialIcon name="link" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[18px] text-[var(--md-on-surface-variant)]" />
+            <MaterialIcon name="link" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 tv-icon-sm text-[var(--md-on-surface-variant)]" />
             <input
               id="audio-url"
               type="url"
@@ -147,7 +147,7 @@ export function InputHub({ onFile, onSample, busy, error, onClearError }: Props)
             disabled={busy || urlBusy || !url.trim()}
             className="m3-full m3-elev-1 h-12 shrink-0 bg-[var(--md-primary)] px-6 text-sm font-medium text-[var(--md-on-primary)] transition hover:brightness-110 disabled:opacity-40"
           >
-            {urlBusy ? <MaterialIcon name="progress_activity" className="animate-spin text-[18px]" /> : "Load link"}
+            {urlBusy ? <MaterialIcon name="progress_activity" className="animate-spin tv-icon-sm" /> : "Load link"}
           </button>
         </form>
 
@@ -159,7 +159,7 @@ export function InputHub({ onFile, onSample, busy, error, onClearError }: Props)
             onClick={() => void pasteClipboard()}
             className="m3-full m3-state-hover flex flex-1 items-center justify-center gap-2 border border-[var(--md-outline)] px-4 py-2.5 text-sm font-medium text-[var(--md-primary)] disabled:opacity-50"
           >
-            <MaterialIcon name="content_paste" className="text-[18px]" /> Paste from clipboard
+            <MaterialIcon name="content_paste" className="tv-icon-sm" /> Paste from clipboard
           </button>
           <button
             type="button"
@@ -167,7 +167,7 @@ export function InputHub({ onFile, onSample, busy, error, onClearError }: Props)
             onClick={() => onSample("calm")}
             className="m3-full m3-state-hover flex flex-1 items-center justify-center gap-2 border border-[var(--md-outline)] px-4 py-2.5 text-sm font-medium text-[var(--md-primary)] disabled:opacity-50"
           >
-            <MaterialIcon name="science" className="text-[18px]" /> Try a calm sample
+            <MaterialIcon name="science" className="tv-icon-sm" /> Try a calm sample
           </button>
           <button
             type="button"
@@ -175,7 +175,7 @@ export function InputHub({ onFile, onSample, busy, error, onClearError }: Props)
             onClick={() => onSample("stressed")}
             className="m3-full m3-state-hover flex flex-1 items-center justify-center gap-2 border border-[var(--md-outline)] px-4 py-2.5 text-sm font-medium text-[var(--md-error)] disabled:opacity-50"
           >
-            <MaterialIcon name="science" className="text-[18px] text-[var(--md-error)]" /> Try a stressed sample
+            <MaterialIcon name="science" className="tv-icon-sm text-[var(--md-error)]" /> Try a stressed sample
           </button>
         </div>
         <p className="mt-3 text-center text-xs text-[var(--md-on-surface-variant)]">
@@ -183,18 +183,18 @@ export function InputHub({ onFile, onSample, busy, error, onClearError }: Props)
         </p>
 
         {(urlError || notice) && (
-          <div className="mt-4 flex items-start gap-2 rounded-2xl bg-[var(--md-tertiary-container)] px-4 py-3 text-sm text-[var(--md-on-tertiary-container)]" role="alert">
+          <div className="mt-4 flex items-start gap-2 rounded-tv-inner bg-[var(--md-tertiary-container)] px-4 py-3 text-sm text-[var(--md-on-tertiary-container)]" role="alert">
             <p className="flex-1">{urlError ?? notice}</p>
             <button type="button" aria-label="Dismiss" onClick={() => { setUrlError(null); setNotice(null); }} className="shrink-0 opacity-70 hover:opacity-100">
-              <MaterialIcon name="close" className="text-[18px]" />
+              <MaterialIcon name="close" className="tv-icon-sm" />
             </button>
           </div>
         )}
         {error && (
-          <div className="mt-4 flex items-start gap-2 rounded-2xl bg-[var(--md-error-container)] px-4 py-3 text-sm text-[var(--md-on-error-container)]" role="alert">
+          <div className="mt-4 flex items-start gap-2 rounded-tv-inner bg-[var(--md-error-container)] px-4 py-3 text-sm text-[var(--md-on-error-container)]" role="alert">
             <p className="flex-1">{error}</p>
             <button type="button" aria-label="Dismiss error" onClick={onClearError} className="shrink-0 opacity-70 hover:opacity-100">
-              <MaterialIcon name="close" className="text-[18px]" />
+              <MaterialIcon name="close" className="tv-icon-sm" />
             </button>
           </div>
         )}

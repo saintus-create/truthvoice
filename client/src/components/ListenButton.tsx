@@ -26,7 +26,7 @@ export function ListenButton({ mode, elapsed, level, onTap }: Props) {
 
   return (
     <div className="flex flex-col items-center">
-      <div className="relative flex h-40 w-40 items-center justify-center">
+      <div className="relative flex size-40 items-center justify-center">
         {listening && (
           <>
             <span className="animate-ring absolute inset-6 rounded-full border border-[var(--md-on-surface)]/25" />
@@ -40,7 +40,7 @@ export function ListenButton({ mode, elapsed, level, onTap }: Props) {
           disabled={analyzing}
           aria-label={listening ? "Stop recording and analyze" : "Tap to listen"}
           className={cn(
-            "relative z-10 flex h-30 w-30 flex-col items-center justify-center gap-1.5 rounded-full text-center text-[var(--md-on-surface)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-on-surface)]/40",
+            "relative z-10 flex size-tv-listen flex-col items-center justify-center gap-1.5 rounded-full text-center text-[var(--md-on-surface)] transition-transform duration-[var(--tv-duration-med)] ease-tv-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-on-surface)]/40",
             analyzing ? "animate-breathe cursor-wait" : "hover:scale-105 active:scale-95"
           )}
           style={listening ? { transform: `scale(${1 + level * 0.04})` } : undefined}
@@ -56,17 +56,17 @@ export function ListenButton({ mode, elapsed, level, onTap }: Props) {
                   />
                 ))}
               </span>
-              <MaterialIcon name="stop" filled size={24} className="mt-1.5" />
+              <MaterialIcon name="stop" filled className="tv-icon-lg mt-1.5" />
               <span className="m3-label">Tap to stop</span>
             </>
           ) : analyzing ? (
             <>
-              <MaterialIcon name="progress_activity" size={44} className="animate-spin" />
+              <MaterialIcon name="progress_activity" className="tv-icon-lg animate-spin" />
               <span className="m3-label mt-1">Analyzing…</span>
             </>
           ) : (
             <>
-              <MaterialIcon name="mic" filled size={48} />
+              <MaterialIcon name="mic" filled className="text-[var(--tv-size-listen-icon)]" />
               <span className="m3-label">Listen</span>
             </>
           )}

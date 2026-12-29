@@ -2,9 +2,7 @@ import { useEffect, useRef } from "react";
 import type { PitchFrame } from "@/lib/audioAnalysis";
 import type { AnalysisResult } from "@/lib/audioAnalysis";
 
-function cssVar(name: string): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-}
+import { cssVar, bandVar, tokens } from "@/lib/tokens";
 
 export function WaveformChart({ peaks, color }: { peaks: number[]; color: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -60,7 +58,7 @@ export function PitchChart({ frames, result }: { frames: PitchFrame[]; result: A
     const muted = cssVar("--md-on-surface-variant");
     if (!pitches.length) {
       ctx.fillStyle = muted;
-      ctx.font = "12px Roboto Mono, monospace";
+      ctx.font = `${tokens.chart.fontBody} Roboto Mono, monospace`;
       ctx.fillText("No clear voice pitch detected in this clip.", 12, h / 2);
       return;
     }
@@ -73,7 +71,7 @@ export function PitchChart({ frames, result }: { frames: PitchFrame[]; result: A
     ctx.strokeStyle = cssVar("--md-outline-variant");
     ctx.globalAlpha = 0.6;
     ctx.fillStyle = muted;
-    ctx.font = "10px Roboto Mono, monospace";
+    ctx.font = `${tokens.chart.fontLabel} Roboto Mono, monospace`;
     [0.25, 0.5, 0.75].forEach((f) => {
       const y = h - 10 - f * (h - 22);
       ctx.beginPath(); ctx.moveTo(34, y); ctx.lineTo(w - 12, y); ctx.stroke();
@@ -89,7 +87,7 @@ export function PitchChart({ frames, result }: { frames: PitchFrame[]; result: A
       ctx.setLineDash([]);
     }
 
-    ctx.strokeStyle = cssVar(result.band === "calm" ? "--tv-calm" : result.band === "mixed" ? "--tv-mixed" : "--tv-elevated");
+    ctx.strokeStyle = cssVar(bandVar(result.band));
     ctx.lineWidth = 2;
     ctx.lineJoin = "round";
     ctx.beginPath();

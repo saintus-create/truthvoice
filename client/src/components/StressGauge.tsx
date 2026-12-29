@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { bandColor, type AnalysisResult } from "@/lib/audioAnalysis";
+import { bandVar } from "@/lib/tokens";
+import type { AnalysisResult } from "@/lib/audioAnalysis";
 
 export function StressGauge({ result }: { result: AnalysisResult }) {
   const [shown, setShown] = useState(0);
@@ -16,7 +17,7 @@ export function StressGauge({ result }: { result: AnalysisResult }) {
     return () => cancelAnimationFrame(raf);
   }, [result.score]);
 
-  const color = bandColor(result.band);
+  const color = bandVar(result.band);
   const R = 84;
   const C = 2 * Math.PI * R;
   const arc = (shown / 100) * C * 0.75;
@@ -29,12 +30,12 @@ export function StressGauge({ result }: { result: AnalysisResult }) {
           cx="100" cy="100" r={R} fill="none"
           stroke={color} strokeWidth="11" strokeLinecap="round"
           strokeDasharray={`${arc} ${C}`}
-          style={{ transition: "stroke 0.4s ease", filter: `drop-shadow(0 0 8px ${color}55)` }}
+          style={{ transition: "stroke var(--tv-duration-slow) ease", filter: "drop-shadow(var(--tv-glow-gauge))" }}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-6xl font-medium tabular-nums" style={{ color }}>{shown}</span>
-        <span className="mono mt-1 text-[11px] tracking-[0.22em] text-[var(--md-on-surface-variant)]">STRESS SCORE</span>
+        <span className="mono mt-1 text-tv-caption tracking-[0.22em] text-[var(--md-on-surface-variant)]">STRESS SCORE</span>
         <span className="m3-full mt-1.5 px-3 py-1 text-sm font-medium" style={{ backgroundColor: `color-mix(in srgb, ${color} 18%, transparent)`, color }}>
           {result.bandLabel}
         </span>

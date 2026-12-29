@@ -295,12 +295,7 @@ export function analyzeSamples(data: Float32Array, sr: number, transcript: strin
   return { score, band, bandLabel, bandBlurb, indicators, frames, waveformPeaks: peaks, duration, voicedRatio, pitchMean, fillerPer100, confidence };
 }
 
-/* Band colors resolve to Material Design 3 semantic tokens defined in
-   index.css (--tv-calm / --tv-mixed / --tv-elevated), so charts follow
-   the active light/dark scheme automatically. */
-export function bandColor(band: AnalysisResult["band"]): string {
-  return band === "calm" ? "var(--tv-calm)" : band === "mixed" ? "var(--tv-mixed)" : "var(--tv-elevated)";
-}
+/* Band colours live in lib/tokens.ts (bandVar) — single source of truth. */
 
 export function formatTime(sec: number): string {
   const m = Math.floor(sec / 60);
