@@ -50,6 +50,7 @@ export default function Home() {
   const [dropActive, setDropActive] = useState(false);
   const [history, setHistory] = useState<HistoryItem[]>(() => loadHistory());
   const [showSettings, setShowSettings] = useState(false);
+  const [navOpen, setNavOpen] = useState(false);
 
   const dragDepth = useRef(0);
 
@@ -230,7 +231,7 @@ export default function Home() {
         </div>
       )}
 
-      <main className="relative z-10 mx-auto w-full max-w-5xl px-5 pb-56">
+      <main className="relative z-10 mx-auto w-full max-w-5xl px-5 pb-40">
         {view === "listen" && (
           <div className="animate-fade-up flex min-h-[calc(100dvh-220px)] flex-col">
             <div className="pt-[9vh] text-center sm:pt-[11vh]">
@@ -415,42 +416,75 @@ export default function Home() {
             )}
           </div>
 
-          {/* Floating pill navigation bar — Shazam-style, Material inside */}
-          <nav aria-label="Primary" className="m3-glass-strong pointer-events-auto mt-2.5 rounded-full">
-            <div className="grid grid-cols-4 px-2 py-1.5">
-              {navItems.map((item) => {
-                const active = view === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => goView(item.id)}
-                    aria-current={active ? "page" : undefined}
-                    className="group flex flex-col items-center gap-0.5 rounded-full py-1.5"
-                  >
-                    <span className="relative flex h-8 w-14 items-center justify-center">
-                      <span
-                        aria-hidden
-                        className={cn(
-                          "m3-full absolute inset-0 transition-all duration-300",
-                          active ? "bg-[var(--md-secondary-container)] opacity-100" : "opacity-0 group-hover:bg-[var(--md-surface-container-highest)] group-hover:opacity-100"
-                        )}
-                      />
-                      <MaterialIcon name={item.icon} filled={active} className={cn("relative text-[22px] transition-colors", active ? "text-[var(--md-on-secondary-container)]" : "text-[var(--md-on-surface-variant)]")} />
-                      {item.badge && (
-                        <span className="mono absolute right-0.5 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--md-error)] px-1 text-[10px] font-semibold text-[var(--md-on-error)]">
-                          {item.badge}
+          {/* Navigation: collapsed to a small glass handle by default.
+              Tap to expand the full pill bar; choosing a destination
+              (or tapping the handle again) collapses it away. */}
+          <div className="mt-2.5 flex justify-center">
+            {!navOpen ? (
+              <button
+                type="button"
+                onClick={() => setNavOpen(true)}
+                aria-expanded={false}
+                aria-label={`Open menu — currently on ${navItems.find((n) => n.id === view)?.label}`}
+                className="m3-glass-strong m3-state-hover pointer-events-auto flex items-center gap-2 rounded-full py-2 pl-3 pr-4 text-[var(--md-on-surface)]"
+              >
+                <MaterialIcon name={navItems.find((n) => n.id === view)?.icon ?? "mic"} filled className="text-[20px] text-[var(--md-primary)]" />
+                <span className="text-sm font-medium">{navItems.find((n) => n.id === view)?.label}</span>
+                <MaterialIcon name="expand_less" className="text-[18px] text-[var(--md-on-surface-variant)]" />
+                {result && (
+                  <span className="mono flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--md-error)] px-1.5 text-[10px] font-semibold text-[var(--md-on-error)]">
+                    {result.score}
+                  </span>
+                )}
+              </button>
+            ) : (
+              <nav aria-label="Primary" className="m3-glass-strong animate-fade-up pointer-events-auto w-full max-w-xl rounded-full">
+                <div className="grid grid-cols-4 px-2 py-1.5">
+                  {navItems.map((item) => {
+                    const active = view === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => { goView(item.id); setNavOpen(false); }}
+                        aria-current={active ? "page" : undefined}
+                        className="group flex flex-col items-center gap-0.5 rounded-full py-1.5"
+                      >
+                        <span className="relative flex h-8 w-14 items-center justify-center">
+                          <span
+                            aria-hidden
+                            className={cn(
+                              "m3-full absolute inset-0 transition-all duration-300",
+                              active ? "bg-[var(--md-secondary-container)] opacity-100" : "opacity-0 group-hover:bg-[var(--md-surface-container-highest)] group-hover:opacity-100"
+                            )}
+                          />
+                          <MaterialIcon name={item.icon} filled={active} className={cn("relative text-[22px] transition-colors", active ? "text-[var(--md-on-secondary-container)]" : "text-[var(--md-on-surface-variant)]")} />
+                          {item.badge && (
+                            <span className="mono absolute right-0.5 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--md-error)] px-1 text-[10px] font-semibold text-[var(--md-on-error)]">
+                              {item.badge}
+                            </span>
+                          )}
                         </span>
-                      )}
-                    </span>
-                    <span className={cn("text-xs leading-none", active ? "font-medium text-[var(--md-primary)]" : "text-[var(--md-on-surface-variant)]")}>
-                      {item.label}
-                    </span>
+                        <span className={cn("text-xs leading-none", active ? "font-medium text-[var(--md-primary)]" : "text-[var(--md-on-surface-variant)]")}>
+                          {item.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="flex justify-center pb-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setNavOpen(false)}
+                    aria-label="Collapse menu"
+                    className="m3-full m3-state-hover flex items-center gap-1 px-3 py-1 text-xs font-medium text-[var(--md-on-surface-variant)]"
+                  >
+                    <MaterialIcon name="expand_more" className="text-[16px]" /> Hide
                   </button>
-                );
-              })}
-            </div>
-          </nav>
+                </div>
+              </nav>
+            )}
+          </div>
         </div>
       </div>
 
