@@ -1,0 +1,44 @@
+import { useEffect, useState } from "react";
+import { bandColor, type AnalysisResult } from "@/lib/audioAnalysis";
+
+export function StressGauge({ result }: { result: AnalysisResult }) {
+  const [shown, setShown] = useState(0);
+  useEffect(() => {
+    let raf = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - start) / 1100);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setShown(Math.round(result.score * eased));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [result.score]);
+
+  const color = bandColor(result.band);
+  const R = 84;
+  const C = 2 * Math.PI * R;
+  const arc = (shown / 100) * C * 0.75;
+
+  return (
+    <div className="relative mx-auto h-52 w-52">
+      <svg viewBox="0 0 200 200" className="h-full w-full -rotate-[225deg]">
+        <circle cx="100" cy="100" r={R} fill="none" stroke="#26334d" strokeWidth="11" strokeLinecap="round" strokeDasharray={`${C * 0.75} ${C}`} />
+        <circle
+          cx="100" cy="100" r={R} fill="none"
+          stroke={color} strokeWidth="11" strokeLinecap="round"
+          strokeDasharray={`${arc} ${C}`}
+          style={{ transition: "stroke 0.4s ease", filter: `drop-shadow(0 0 8px ${color}66)` }}
+        />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className="mono text-6xl font-semibold tabular-nums" style={{ color }}>{shown}</span>
+        <span className="mono mt-1 text-[11px] tracking-[0.22em] text-[#93a5b8]">STRESS SCORE</span>
+        <span className="mt-1.5 rounded-full px-3 py-1 text-sm font-semibold" style={{ backgroundColor: `${color}22`, color }}>
+          {result.bandLabel}
+        </span>
+      </div>
+    </div>
+  );
+}
