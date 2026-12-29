@@ -9,9 +9,11 @@ interface Props {
 }
 
 /**
- * The Shazam moment, in Material Design 3 language:
- * a large pill FAB (primary container) that becomes an error-container
- * stop control while listening, with expanding tonal rings.
+ * The Shazam moment, in Material 3 clothing:
+ * one huge circular disc button, centered and alone.
+ * Idle -> surface-container disc, bold mic glyph.
+ * Listening -> primary disc with EQ bars (Shazam turns blue while listening).
+ * Analyzing -> breathing primary-container disc.
  */
 export function ListenButton({ mode, elapsed, level, onTap }: Props) {
   const listening = mode === "listening";
@@ -21,12 +23,12 @@ export function ListenButton({ mode, elapsed, level, onTap }: Props) {
 
   return (
     <div className="flex flex-col items-center">
-      <div className="relative flex h-56 w-56 items-center justify-center sm:h-64 sm:w-64">
+      <div className="relative flex h-64 w-64 items-center justify-center sm:h-80 sm:w-80">
         {(listening || analyzing) && (
           <>
-            <span className="animate-ring absolute inset-0 rounded-full border-2 border-[var(--md-primary)]/40" />
-            <span className="animate-ring-slow absolute inset-0 rounded-full border border-[var(--md-primary)]/25" style={{ animationDelay: "0.7s" }} />
-            <span className="animate-ring absolute inset-0 rounded-full border border-[var(--md-primary)]/15" style={{ animationDelay: "1.4s" }} />
+            <span className="animate-ring absolute inset-0 rounded-full border-2 border-[var(--md-primary)]/45" />
+            <span className="animate-ring-slow absolute inset-0 rounded-full border border-[var(--md-primary)]/30" style={{ animationDelay: "0.7s" }} />
+            <span className="animate-ring absolute inset-0 rounded-full border border-[var(--md-primary)]/20" style={{ animationDelay: "1.4s" }} />
           </>
         )}
         <button
@@ -35,50 +37,48 @@ export function ListenButton({ mode, elapsed, level, onTap }: Props) {
           disabled={analyzing}
           aria-label={listening ? "Stop recording and analyze" : "Tap to listen"}
           className={cn(
-            "m3-elev-3 relative z-10 flex h-44 w-44 flex-col items-center justify-center gap-2 rounded-full text-center transition-all duration-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--md-primary)]/50 sm:h-52 sm:w-52",
+            "m3-elev-3 relative z-10 flex h-56 w-56 flex-col items-center justify-center gap-1 rounded-full text-center transition-all duration-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--md-primary)]/50 sm:h-72 sm:w-72",
             listening
-              ? "bg-[var(--md-error-container)] text-[var(--md-on-error-container)]"
-              : "bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] hover:scale-[1.03] active:scale-[0.98]",
-            analyzing && "animate-breathe cursor-wait"
+              ? "bg-[var(--md-primary)] text-[var(--md-on-primary)]"
+              : analyzing
+                ? "animate-breathe cursor-wait bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]"
+                : "bg-[var(--md-surface-container-high)] text-[var(--md-on-surface)] ring-1 ring-[var(--md-outline-variant)] hover:scale-[1.02] active:scale-[0.985]"
           )}
-          style={listening ? { transform: `scale(${1 + level * 0.05})` } : undefined}
+          style={listening ? { transform: `scale(${1 + level * 0.04})` } : undefined}
         >
           {listening ? (
             <>
-              <span className="flex h-8 items-end gap-[3px]" aria-hidden>
+              <span className="flex h-14 items-end gap-[5px]" aria-hidden>
                 {[0.9, 0.5, 1, 0.65, 0.85, 0.45, 0.95].map((d, i) => (
                   <span
                     key={i}
-                    className="eq-bar w-[5px] rounded-full bg-current"
-                    style={{ height: `${14 + level * 26 * d}px`, animationDuration: `${0.55 + d * 0.5}s`, animationDelay: `${i * 0.09}s` }}
+                    className="eq-bar w-[7px] rounded-full bg-current"
+                    style={{ height: `${26 + level * 40 * d}px`, animationDuration: `${0.55 + d * 0.5}s`, animationDelay: `${i * 0.09}s` }}
                   />
                 ))}
               </span>
-              <MaterialIcon name="stop" filled size={28} className="mt-1" />
+              <MaterialIcon name="stop" filled size={30} className="mt-2" />
               <span className="m3-label">Tap to stop</span>
             </>
           ) : analyzing ? (
             <>
-              <span className="flex h-8 items-end gap-[3px]" aria-hidden>
+              <span className="flex h-14 items-end gap-[5px]" aria-hidden>
                 {[0.7, 1, 0.55, 0.9, 0.6, 1, 0.75].map((d, i) => (
-                  <span key={i} className="eq-bar w-[5px] rounded-full bg-current" style={{ height: `${16 * d}px`, animationDuration: `${0.7 + d * 0.4}s`, animationDelay: `${i * 0.1}s` }} />
+                  <span key={i} className="eq-bar w-[7px] rounded-full bg-current" style={{ height: `${28 * d}px`, animationDuration: `${0.7 + d * 0.4}s`, animationDelay: `${i * 0.1}s` }} />
                 ))}
               </span>
-              <span className="m3-label">Analyzing voice…</span>
+              <span className="m3-label mt-2">Analyzing voice…</span>
             </>
           ) : (
-            <>
-              <MaterialIcon name="mic" filled size={56} />
-              <span className="m3-label px-4">Tap to listen</span>
-            </>
+            <MaterialIcon name="mic" filled size={96} />
           )}
         </button>
       </div>
 
-      <div className="mt-2 h-6" aria-live="polite">
+      <div className="mt-3 h-6 w-full text-center" aria-live="polite">
         {listening && (
-          <p className="mono text-sm font-medium tabular-nums text-[var(--tv-elevated)]">
-            Listening… {mm}:{ss} <span className="text-[var(--md-on-surface-variant)]">· speak naturally, tap again when done</span>
+          <p className="mono text-sm font-medium tabular-nums text-[var(--md-primary)]">
+            {mm}:{ss} <span className="text-[var(--md-on-surface-variant)]">· tap the disc again to analyze</span>
           </p>
         )}
         {analyzing && <p className="text-sm text-[var(--md-on-surface-variant)]">Reading pitch, tremor &amp; pacing — on your device, nothing is uploaded.</p>}

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { MaterialIcon } from "@/components/MaterialIcon";
 import { ListenButton } from "@/components/ListenButton";
 import { InputHub } from "@/components/InputHub";
 import { ResultCard, HistoryList } from "@/components/ResultCard";
+import { MaterialIcon } from "@/components/MaterialIcon";
 import { analyzeSamples, decodeToMono, formatTime, type AnalysisResult } from "@/lib/audioAnalysis";
 import { makeSampleBlob } from "@/lib/samples";
 import { useRecorder } from "@/lib/useRecorder";
@@ -23,6 +23,19 @@ function loadHistory(): HistoryItem[] {
   } catch { return []; }
 }
 
+function timeAgo(ts: number): string {
+  const s = Math.max(0, (Date.now() - ts) / 1000);
+  if (s < 60) return "Just now";
+  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
+  if (s < 2592000) return `${Math.floor(s / 86400)}d ago`;
+  return new Date(ts).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+
+function bandVar(band: string): string {
+  return band === "calm" ? "var(--tv-calm)" : band === "mixed" ? "var(--tv-mixed)" : "var(--tv-elevated)";
+}
+
 export default function Home() {
   const { theme, toggleTheme } = useTheme();
   const [phase, setPhase] = useState<Phase>("idle");
@@ -36,8 +49,8 @@ export default function Home() {
   const [level, setLevel] = useState(0);
   const [dropActive, setDropActive] = useState(false);
   const [history, setHistory] = useState<HistoryItem[]>(() => loadHistory());
+  const [showSettings, setShowSettings] = useState(false);
 
-  const topRef = useRef<HTMLDivElement>(null);
   const dragDepth = useRef(0);
 
   const goView = useCallback((v: View) => {
@@ -123,7 +136,7 @@ export default function Home() {
     try { localStorage.removeItem(HISTORY_KEY); } catch { /* noop */ }
   }, []);
 
-  /* Global drag & drop — drop a file anywhere on the page */
+  /* Global drag & drop */
   useEffect(() => {
     const hasFiles = (e: DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes("Files");
     const onDragEnter = (e: DragEvent) => { if (!hasFiles(e)) return; dragDepth.current++; setDropActive(true); };
@@ -148,7 +161,7 @@ export default function Home() {
     };
   }, [handleFile]);
 
-  /* Global paste — Ctrl+V an audio file from anywhere */
+  /* Global paste */
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
       const f = Array.from(e.clipboardData?.files ?? []).find((x) => x.type.startsWith("audio") || x.type.startsWith("video"));
@@ -160,7 +173,7 @@ export default function Home() {
 
   const busy = phase === "analyzing";
 
-  /* Bottom dialogue/status strip — always in the same place, says what's happening */
+  /* Bottom dialogue/status strip — always in the same place */
   const dialogue = (() => {
     if (error) return { icon: <MaterialIcon name="error" filled className="shrink-0 text-[var(--md-error)] text-[20px]" />, text: error, tone: "error" as const, action: null as null | { label: string; onClick: () => void } };
     if (phase === "listening") return { icon: <span className="relative flex h-2.5 w-2.5 shrink-0"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--tv-elevated)] opacity-70" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[var(--tv-elevated)]" /></span>, text: `Listening… ${formatTime(recorder.elapsed)} — speak naturally, then tap the button again.`, tone: "live" as const, action: null };
@@ -168,7 +181,7 @@ export default function Home() {
     if (phase === "result" && result) return { icon: <MaterialIcon name="speed" className="shrink-0 text-[20px]" />, text: `${result.bandLabel} — stress score ${result.score}/100 for “${sourceName}”.`, tone: "result" as const, action: { label: "View", onClick: () => goView("result") } };
     return { icon: <MaterialIcon name="graphic_eq" filled className="shrink-0 text-[var(--md-primary)] text-[20px]" />, text: "Tap the mic to listen, or add media — upload, link, paste, or a sample.", tone: "idle" as const, action: { label: "Add media", onClick: () => goView("media") } };
   })();
-  const dialogueColor = dialogue.tone === "result" && result ? (result.band === "calm" ? "var(--tv-calm)" : result.band === "mixed" ? "var(--tv-mixed)" : "var(--tv-elevated)") : undefined;
+  const dialogueColor = dialogue.tone === "result" && result ? bandVar(result.band) : undefined;
 
   const navItems: { id: View; label: string; icon: string; badge?: string }[] = [
     { id: "listen", label: "Listen", icon: "mic" },
@@ -179,32 +192,24 @@ export default function Home() {
 
   return (
     <div className="relative min-h-dvh bg-[var(--md-surface)] text-[var(--md-on-surface)]">
-      {/* M3 top app bar (small) — always at the top */}
-      <header className="sticky top-0 z-30 bg-[var(--md-surface-container)]/90 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-3 sm:px-5">
-          <div className="flex items-center gap-2.5">
-            <span className="m3-elev-1 flex h-10 w-10 items-center justify-center rounded-full bg-[var(--md-primary)] text-[var(--md-on-primary)]">
-              <MaterialIcon name="graphic_eq" filled className="text-[20px]" />
-            </span>
-            <div className="leading-tight">
-              <span className="m3-title block">TruthVoice</span>
-              <span className="mono block text-[10px] tracking-wider text-[var(--md-on-surface-variant)]">MATERIAL DESIGN 3</span>
-            </div>
-          </div>
+      {/* Minimal top row — like Shazam: small brand left, floating gear right */}
+      <header className="sticky top-0 z-30">
+        <div className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 pt-4 sm:px-5">
           <div className="flex items-center gap-2">
-            <span className="m3-full hidden items-center gap-1.5 bg-[var(--md-secondary-container)] px-3 py-1.5 text-xs font-medium text-[var(--md-on-secondary-container)] sm:flex">
-              <MaterialIcon name="verified_user" className="text-[16px]" /> 100% on-device · nothing uploaded
+            <span className="m3-elev-1 flex h-9 w-9 items-center justify-center rounded-full bg-[var(--md-primary)] text-[var(--md-on-primary)]">
+              <MaterialIcon name="graphic_eq" filled size={20} />
             </span>
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-              title={theme === "dark" ? "Light theme" : "Dark theme"}
-              className="m3-full m3-state-hover flex h-10 w-10 items-center justify-center rounded-full text-[var(--md-on-surface-variant)]"
-            >
-              {theme === "dark" ? <MaterialIcon name="light_mode" className="text-[22px]" /> : <MaterialIcon name="dark_mode" className="text-[22px]" />}
-            </button>
+            <span className="text-[15px] font-semibold tracking-tight">TruthVoice</span>
           </div>
+          <button
+            type="button"
+            onClick={() => setShowSettings(true)}
+            aria-label="Settings"
+            title="Settings"
+            className="m3-elev-1 m3-state-hover flex h-11 w-11 items-center justify-center rounded-full bg-[var(--md-surface-container-high)] text-[var(--md-on-surface-variant)] ring-1 ring-[var(--md-outline-variant)]"
+          >
+            <MaterialIcon name="settings" size={22} />
+          </button>
         </div>
       </header>
 
@@ -219,21 +224,21 @@ export default function Home() {
         </div>
       )}
 
-      {/* Scrollable content between the bars */}
-      <main ref={topRef} className="relative z-10 mx-auto w-full max-w-5xl px-5 pb-48 pt-2">
+      <main className="relative z-10 mx-auto w-full max-w-5xl px-5 pb-56">
         {view === "listen" && (
-          <div className="animate-fade-up">
-            <div className="pt-4 text-center sm:pt-8">
-              <h1 className="m3-display mx-auto max-w-2xl text-[var(--md-on-surface)]">
-                Is this voice <span className="text-[var(--md-primary)]">telling the truth?</span>
+          <div className="animate-fade-up flex min-h-[calc(100dvh-220px)] flex-col">
+            <div className="pt-[9vh] text-center sm:pt-[11vh]">
+              <h1 className="mx-auto max-w-md text-[28px] font-bold leading-tight tracking-tight text-[var(--md-on-surface)] sm:text-4xl">
+                {phase === "listening" ? "Listening…" : "Tap to listen"}
               </h1>
-              <p className="m3-body mx-auto mt-4 max-w-xl text-[var(--md-on-surface-variant)]">
-                One tap. TruthVoice listens to the voice and reads its stress patterns — pitch, tremor, pauses and
-                volume — then shows you what it found. Shazam, but for honesty signals.
+              <p className="mx-auto mt-2 max-w-sm text-sm text-[var(--md-on-surface-variant)]">
+                {phase === "listening"
+                  ? "Speak naturally — we're reading pitch, tremor & pauses."
+                  : "Is this voice telling the truth? We'll read its stress patterns."}
               </p>
             </div>
 
-            <div className="mt-8 sm:mt-10">
+            <div className="mt-9">
               <ListenButton mode={phase === "result" ? "idle" : phase} elapsed={recorder.elapsed} level={level} onTap={handleTap} />
             </div>
 
@@ -243,18 +248,50 @@ export default function Home() {
               </div>
             )}
 
-            <section aria-label="How it works" className="mx-auto mt-10 grid w-full max-w-3xl gap-3 sm:grid-cols-3">
-              {[
-                { n: "1", t: "Provide the voice", d: "Tap to listen, or open Media to upload, paste a link, or try a sample." },
-                { n: "2", t: "We read the patterns", d: "Pitch swings, tremor, jitter, pauses and volume shifts — all on-device." },
-                { n: "3", t: "You see the signals", d: "A stress score with every indicator explained in plain language." },
-              ].map((s) => (
-                <div key={s.n} className="m3-card bg-[var(--md-surface-container-low)] p-5 ring-1 ring-[var(--md-outline-variant)]">
-                  <span className="mono flex h-8 w-8 items-center justify-center rounded-full bg-[var(--md-primary-container)] text-sm font-medium text-[var(--md-on-primary-container)]">{s.n}</span>
-                  <h3 className="m3-label mt-3 text-[var(--md-on-surface)]">{s.t}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-[var(--md-on-surface-variant)]">{s.d}</p>
-                </div>
-              ))}
+            {/* Recently Found — horizontal cards, Shazam style */}
+            <section aria-label="Recently analyzed" className="mt-auto pt-14">
+              <h2 className="m3-title text-[var(--md-on-surface)]">Recently Found</h2>
+              <div className="-mx-5 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                {history.length === 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => goView("media")}
+                    className="m3-state-hover flex w-[85%] max-w-sm shrink-0 snap-start items-center gap-3.5 rounded-[28px] bg-[var(--md-surface-container-low)] p-4 text-left ring-1 ring-[var(--md-outline-variant)]"
+                  >
+                    <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]">
+                      <MaterialIcon name="mic" filled size={28} />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-xs text-[var(--md-on-surface-variant)]">Nothing yet</span>
+                      <span className="m3-label block truncate text-[var(--md-on-surface)]">Your first listen</span>
+                      <span className="block truncate text-sm text-[var(--md-on-surface-variant)]">Tap the mic, or try a sample in Media</span>
+                    </span>
+                  </button>
+                ) : (
+                  history.map((h, i) => (
+                    <button
+                      key={`${h.at}-${i}`}
+                      type="button"
+                      onClick={() => pickHistory(i)}
+                      className="m3-state-hover flex w-[85%] max-w-sm shrink-0 snap-start items-center gap-3.5 rounded-[28px] bg-[var(--md-surface-container-low)] p-4 text-left ring-1 ring-[var(--md-outline-variant)]"
+                    >
+                      <span
+                        className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl"
+                        style={{ backgroundColor: `color-mix(in srgb, ${bandVar(h.band)} 20%, transparent)`, color: bandVar(h.band) }}
+                      >
+                        <MaterialIcon name="graphic_eq" filled size={22} />
+                        <span className="mono text-[11px] font-semibold leading-none">{h.score}</span>
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-xs text-[var(--md-on-surface-variant)]">{timeAgo(h.at)}</span>
+                        <span className="m3-label block truncate text-[var(--md-on-surface)]">{h.name}</span>
+                        <span className="block truncate text-sm text-[var(--md-on-surface-variant)]">{h.bandLabel} · {h.score}/100</span>
+                      </span>
+                      <MaterialIcon name="chevron_right" className="shrink-0 text-[var(--md-outline)] text-[20px]" />
+                    </button>
+                  ))
+                )}
+              </div>
             </section>
           </div>
         )}
@@ -304,7 +341,7 @@ export default function Home() {
             ) : (
               <div className="m3-card mx-auto max-w-md bg-[var(--md-surface-container-low)] px-6 py-12 text-center ring-1 ring-[var(--md-outline-variant)]">
                 <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]">
-                  <MaterialIcon name="speed" className="text-[32px]" />
+                  <MaterialIcon name="speed" size={32} />
                 </span>
                 <h2 className="m3-title mt-4">No result yet</h2>
                 <p className="mt-2 text-sm leading-relaxed text-[var(--md-on-surface-variant)]">
@@ -339,15 +376,14 @@ export default function Home() {
         )}
       </main>
 
-      {/* ===== Bottom scaffold: dialogue area + navigation bar (always fixed) ===== */}
-      <div className="fixed inset-x-0 bottom-0 z-40">
-        {/* Dialogue / status area */}
-        <div className="mx-auto w-full max-w-3xl px-3 pb-2 sm:px-5">
+      {/* ===== Floating bottom stack: dialogue pill + pill navigation bar ===== */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="mx-auto w-full max-w-3xl px-4">
           <div
             role="status"
             aria-live="polite"
             className={cn(
-              "m3-elev-2 flex items-center gap-3 rounded-3xl px-4 py-3 ring-1",
+              "m3-elev-2 pointer-events-auto flex items-center gap-3 rounded-full px-4 py-2.5 ring-1",
               dialogue.tone === "error"
                 ? "bg-[var(--md-error-container)] text-[var(--md-on-error-container)] ring-[var(--md-error)]/30"
                 : "bg-[var(--md-surface-container-high)] text-[var(--md-on-surface)] ring-[var(--md-outline-variant)]"
@@ -372,45 +408,96 @@ export default function Home() {
               </button>
             )}
           </div>
-        </div>
 
-        {/* M3 navigation bar — same buttons, same place, every screen */}
-        <nav aria-label="Primary" className="bg-[var(--md-surface-container)] pb-[env(safe-area-inset-bottom)]">
-          <div className="mx-auto grid w-full max-w-xl grid-cols-4 px-2">
-            {navItems.map((item) => {
-              const active = view === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => goView(item.id)}
-                  aria-current={active ? "page" : undefined}
-                  className="group flex flex-col items-center gap-1 py-2.5"
-                >
-                  <span className="relative flex h-8 w-16 items-center justify-center">
-                    <span
-                      aria-hidden
-                      className={cn(
-                        "m3-full absolute inset-0 transition-all duration-300",
-                        active ? "bg-[var(--md-secondary-container)] opacity-100" : "opacity-0 group-hover:opacity-60 group-hover:bg-[var(--md-surface-container-high)]"
+          {/* Floating pill navigation bar — Shazam-style, Material inside */}
+          <nav aria-label="Primary" className="m3-elev-3 pointer-events-auto mt-2.5 rounded-full bg-[var(--md-surface-container-high)] ring-1 ring-[var(--md-outline-variant)]">
+            <div className="grid grid-cols-4 px-2 py-1.5">
+              {navItems.map((item) => {
+                const active = view === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => goView(item.id)}
+                    aria-current={active ? "page" : undefined}
+                    className="group flex flex-col items-center gap-0.5 rounded-full py-1.5"
+                  >
+                    <span className="relative flex h-8 w-14 items-center justify-center">
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "m3-full absolute inset-0 transition-all duration-300",
+                          active ? "bg-[var(--md-secondary-container)] opacity-100" : "opacity-0 group-hover:bg-[var(--md-surface-container-highest)] group-hover:opacity-100"
+                        )}
+                      />
+                      <MaterialIcon name={item.icon} filled={active} className={cn("relative text-[22px] transition-colors", active ? "text-[var(--md-on-secondary-container)]" : "text-[var(--md-on-surface-variant)]")} />
+                      {item.badge && (
+                        <span className="mono absolute right-0.5 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--md-error)] px-1 text-[10px] font-semibold text-[var(--md-on-error)]">
+                          {item.badge}
+                        </span>
                       )}
-                    />
-                    <MaterialIcon name={item.icon} filled={active} className={cn("relative text-[22px] transition-colors", active ? "text-[var(--md-on-surface)]" : "text-[var(--md-on-surface-variant)]")} />
-                    {item.badge && (
-                      <span className="mono absolute right-1 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--md-error)] px-1 text-[10px] font-semibold text-[var(--md-on-error)]">
-                        {item.badge}
-                      </span>
-                    )}
-                  </span>
-                  <span className={cn("text-xs leading-none", active ? "font-medium text-[var(--md-on-surface)]" : "text-[var(--md-on-surface-variant)]")}>
-                    {item.label}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </nav>
+                    </span>
+                    <span className={cn("text-xs leading-none", active ? "font-medium text-[var(--md-primary)]" : "text-[var(--md-on-surface-variant)]")}>
+                      {item.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+        </div>
       </div>
+
+      {/* Settings dialog (M3) — opened from the floating gear */}
+      {showSettings && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-[2px] sm:items-center" role="dialog" aria-modal="true" aria-label="Settings" onClick={() => setShowSettings(false)}>
+          <div className="m3-card animate-fade-up m-4 w-full max-w-sm bg-[var(--md-surface-container-high)] p-6" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between">
+              <h2 className="m3-headline text-[var(--md-on-surface)]">Settings</h2>
+              <button type="button" onClick={() => setShowSettings(false)} aria-label="Close settings" className="m3-full m3-state-hover flex h-10 w-10 items-center justify-center rounded-full text-[var(--md-on-surface-variant)]">
+                <MaterialIcon name="close" size={22} />
+              </button>
+            </div>
+
+            <p className="m3-label mt-5 text-[var(--md-on-surface)]">Theme</p>
+            <div className="mt-2 grid grid-cols-2 gap-2" role="group" aria-label="Theme">
+              {([
+                { id: "light" as const, label: "Light", icon: "light_mode" },
+                { id: "dark" as const, label: "Dark", icon: "dark_mode" },
+              ]).map((opt) => {
+                const selected = theme === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => { if (theme !== opt.id) toggleTheme?.(); }}
+                    aria-pressed={selected}
+                    className={cn(
+                      "m3-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium transition",
+                      selected
+                        ? "bg-[var(--md-secondary-container)] text-[var(--md-on-secondary-container)]"
+                        : "border border-[var(--md-outline)] text-[var(--md-on-surface-variant)] hover:bg-[var(--md-surface-container-highest)]"
+                    )}
+                  >
+                    <MaterialIcon name={opt.icon} filled={selected} className="text-[18px]" /> {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-2 text-xs text-[var(--md-outline)]">Material Design 3 (Material You) color schemes. Your choice is saved on this device.</p>
+
+            <div className="mt-5 flex items-start gap-3 rounded-2xl bg-[var(--md-surface-container)] px-4 py-3">
+              <MaterialIcon name="verified_user" className="mt-0.5 shrink-0 text-[20px] text-[var(--md-primary)]" />
+              <p className="text-sm leading-relaxed text-[var(--md-on-surface-variant)]">
+                <strong className="text-[var(--md-on-surface)]">Private by design.</strong> All analysis happens in your browser — no audio is ever uploaded.
+              </p>
+            </div>
+            <p className="mt-4 text-xs leading-relaxed text-[var(--md-outline)]">
+              TruthVoice reads vocal <em>stress</em> patterns only. Stress is not proof of lying — nerves, illness or an awkward question can look identical.
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
