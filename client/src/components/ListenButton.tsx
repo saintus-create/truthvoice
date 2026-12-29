@@ -9,13 +9,14 @@ interface Props {
 }
 
 /**
- * The centerpiece is one shape at one size in every state — a circle
- * (the same "full" shape as every other button in the app):
- * - Idle: frosted glass circle with mic + label.
- * - Listening: primary glass circle with EQ bars (Shazam turns blue
- *   while listening; here it's Material primary).
- * - Analyzing: same circle, breathing, with a spinning progress glyph.
- * Expanding tonal rings echo the circle.
+ * The centerpiece is a single bare glyph — no disc, no fill, no border.
+ * The button itself is an invisible 120px tap target; only the icon and
+ * label are visible, sitting directly on the background in every state:
+ * - Idle: filled mic (48px) + "Listen".
+ * - Listening: EQ bars + stop glyph + "Tap to stop", with soft expanding
+ *   rings around the glyph (rings are the only decoration, and only here).
+ * - Analyzing: spinning progress glyph + "Analyzing…".
+ * Colour is monochrome chrome: on-surface ink, surface-variant labels.
  */
 export function ListenButton({ mode, elapsed, level, onTap }: Props) {
   const listening = mode === "listening";
@@ -25,12 +26,12 @@ export function ListenButton({ mode, elapsed, level, onTap }: Props) {
 
   return (
     <div className="flex flex-col items-center">
-      <div className="relative flex h-52 w-52 items-center justify-center">
-        {(listening || analyzing) && (
+      <div className="relative flex h-40 w-40 items-center justify-center">
+        {listening && (
           <>
-            <span className="animate-ring absolute inset-3 rounded-full border-2 border-[var(--md-primary)]/40" />
-            <span className="animate-ring-slow absolute inset-3 rounded-full border border-[var(--md-primary)]/25" style={{ animationDelay: "0.7s" }} />
-            <span className="animate-ring absolute inset-3 rounded-full border border-[var(--md-primary)]/15" style={{ animationDelay: "1.4s" }} />
+            <span className="animate-ring absolute inset-6 rounded-full border border-[var(--md-on-surface)]/25" />
+            <span className="animate-ring-slow absolute inset-6 rounded-full border border-[var(--md-on-surface)]/15" style={{ animationDelay: "0.7s" }} />
+            <span className="animate-ring absolute inset-6 rounded-full border border-[var(--md-on-surface)]/10" style={{ animationDelay: "1.4s" }} />
           </>
         )}
         <button
@@ -39,13 +40,8 @@ export function ListenButton({ mode, elapsed, level, onTap }: Props) {
           disabled={analyzing}
           aria-label={listening ? "Stop recording and analyze" : "Tap to listen"}
           className={cn(
-            "relative z-10 flex h-44 w-44 flex-col items-center justify-center gap-1 rounded-full text-center transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--md-primary)]/50",
-            !listening && !analyzing ? "hover:scale-[1.03] active:scale-[0.97]" : "",
-            listening
-              ? "m3-glass-primary text-[var(--md-on-primary)]"
-              : analyzing
-                ? "animate-breathe cursor-wait bg-[color-mix(in_srgb,var(--md-primary-container)_82%,transparent)] text-[var(--md-on-primary-container)] backdrop-blur-xl shadow-[inset_0_1px_0_0_rgb(255_255_255/0.12),0_18px_48px_rgb(0_0_0/0.28)]"
-                : "m3-glass-disc text-[var(--md-on-surface)]"
+            "relative z-10 flex h-30 w-30 flex-col items-center justify-center gap-1.5 rounded-full text-center text-[var(--md-on-surface)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-on-surface)]/40",
+            analyzing ? "animate-breathe cursor-wait" : "hover:scale-105 active:scale-95"
           )}
           style={listening ? { transform: `scale(${1 + level * 0.04})` } : undefined}
         >
@@ -70,7 +66,7 @@ export function ListenButton({ mode, elapsed, level, onTap }: Props) {
             </>
           ) : (
             <>
-              <MaterialIcon name="mic" filled size={64} />
+              <MaterialIcon name="mic" filled size={48} />
               <span className="m3-label">Listen</span>
             </>
           )}
@@ -79,7 +75,7 @@ export function ListenButton({ mode, elapsed, level, onTap }: Props) {
 
       <div className="mt-1 w-full text-center" aria-live="polite">
         {listening && (
-          <p className="mono text-sm font-medium tabular-nums text-[var(--md-primary)]">
+          <p className="mono text-sm font-medium tabular-nums text-[var(--md-on-surface)]">
             {mm}:{ss} <span className="text-[var(--md-on-surface-variant)]">· tap again to analyze</span>
           </p>
         )}

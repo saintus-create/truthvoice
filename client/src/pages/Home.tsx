@@ -202,18 +202,15 @@ export default function Home() {
       {/* Minimal top row — like Shazam: small brand left, floating gear right */}
       <header className="sticky top-0 z-30">
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 pt-4 sm:px-5">
-          <div className="flex items-center gap-2">
-            <span className="m3-elev-1 flex h-10 w-10 items-center justify-center rounded-full bg-[var(--md-primary)] text-[var(--md-on-primary)]">
-              <MaterialIcon name="graphic_eq" filled size={20} />
-            </span>
-            <span className="text-[15px] font-semibold tracking-tight">TruthVoice</span>
-          </div>
+          {/* Brand: flat wordmark only — no badge, border, or fill.
+              It sits directly on the background like standard app titles. */}
+          <span className="text-[15px] font-semibold tracking-tight text-[var(--md-on-surface)]">TruthVoice</span>
           <button
             type="button"
             onClick={() => setShowSettings(true)}
             aria-label="Settings"
             title="Settings"
-            className="m3-glass m3-state-hover flex h-10 w-10 items-center justify-center rounded-full text-[var(--md-on-surface)]"
+            className="m3-state-hover flex h-10 w-10 items-center justify-center rounded-full text-[var(--md-on-surface)]"
           >
             <MaterialIcon name="settings" size={24} />
           </button>
