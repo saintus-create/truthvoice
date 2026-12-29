@@ -24,18 +24,18 @@ export function StressGauge({ result }: { result: AnalysisResult }) {
   return (
     <div className="relative mx-auto h-52 w-52">
       <svg viewBox="0 0 200 200" className="h-full w-full -rotate-[225deg]">
-        <circle cx="100" cy="100" r={R} fill="none" stroke="#26334d" strokeWidth="11" strokeLinecap="round" strokeDasharray={`${C * 0.75} ${C}`} />
+        <circle cx="100" cy="100" r={R} fill="none" stroke="var(--md-surface-container-highest)" strokeWidth="11" strokeLinecap="round" strokeDasharray={`${C * 0.75} ${C}`} />
         <circle
           cx="100" cy="100" r={R} fill="none"
           stroke={color} strokeWidth="11" strokeLinecap="round"
           strokeDasharray={`${arc} ${C}`}
-          style={{ transition: "stroke 0.4s ease", filter: `drop-shadow(0 0 8px ${color}66)` }}
+          style={{ transition: "stroke 0.4s ease", filter: `drop-shadow(0 0 8px ${color}55)` }}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="mono text-6xl font-semibold tabular-nums" style={{ color }}>{shown}</span>
-        <span className="mono mt-1 text-[11px] tracking-[0.22em] text-[#93a5b8]">STRESS SCORE</span>
-        <span className="mt-1.5 rounded-full px-3 py-1 text-sm font-semibold" style={{ backgroundColor: `${color}22`, color }}>
+        <span className="text-6xl font-medium tabular-nums" style={{ color }}>{shown}</span>
+        <span className="mono mt-1 text-[11px] tracking-[0.22em] text-[var(--md-on-surface-variant)]">STRESS SCORE</span>
+        <span className="m3-full mt-1.5 px-3 py-1 text-sm font-medium" style={{ backgroundColor: `color-mix(in srgb, ${color} 18%, transparent)`, color }}>
           {result.bandLabel}
         </span>
       </div>
