@@ -56,8 +56,8 @@ export function ResultCard({ result, sourceName, audioUrl, onReset }: Props) {
       <div className="m3-card m3-glass-card overflow-hidden">
         {/* Header strip */}
         <div className="flex items-center gap-3 border-b border-[var(--md-outline-variant)] px-5 py-4 sm:px-7">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: `color-mix(in srgb, ${color} 16%, transparent)`, color }}>
-            <MaterialIcon name="speed" filled className="text-[22px]" />
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: `color-mix(in srgb, ${color} 16%, transparent)`, color }}>
+            <MaterialIcon name="speed" filled className="text-[24px]" />
           </span>
           <div className="min-w-0 flex-1">
             <p className="m3-label truncate text-[var(--md-on-surface)]">{sourceName}</p>
@@ -94,7 +94,7 @@ export function ResultCard({ result, sourceName, audioUrl, onReset }: Props) {
 
           {/* Playback */}
           {audioUrl && (
-            <div className="mt-7 rounded-3xl bg-[color-mix(in_srgb,var(--md-surface-container)_58%,transparent)] p-4 ring-1 ring-[var(--md-outline-variant)]/50 backdrop-blur-md">
+            <div className="mt-7 rounded-2xl bg-[color-mix(in_srgb,var(--md-surface-container)_58%,transparent)] p-4 ring-1 ring-[var(--md-outline-variant)]/50 backdrop-blur-md">
               <div className="flex items-center gap-3">
                 <button
                   type="button"
@@ -116,7 +116,7 @@ export function ResultCard({ result, sourceName, audioUrl, onReset }: Props) {
           )}
 
           {/* Pitch contour */}
-          <div className="mt-4 rounded-3xl bg-[color-mix(in_srgb,var(--md-surface-container)_58%,transparent)] p-4 ring-1 ring-[var(--md-outline-variant)]/50 backdrop-blur-md">
+          <div className="mt-4 rounded-2xl bg-[color-mix(in_srgb,var(--md-surface-container)_58%,transparent)] p-4 ring-1 ring-[var(--md-outline-variant)]/50 backdrop-blur-md">
             <h3 className="m3-label mb-1 text-[var(--md-on-surface)]">Pitch contour</h3>
             <PitchChart frames={result.frames} result={result} />
           </div>

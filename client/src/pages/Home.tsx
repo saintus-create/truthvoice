@@ -203,7 +203,7 @@ export default function Home() {
       <header className="sticky top-0 z-30">
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 pt-4 sm:px-5">
           <div className="flex items-center gap-2">
-            <span className="m3-elev-1 flex h-9 w-9 items-center justify-center rounded-full bg-[var(--md-primary)] text-[var(--md-on-primary)]">
+            <span className="m3-elev-1 flex h-10 w-10 items-center justify-center rounded-full bg-[var(--md-primary)] text-[var(--md-on-primary)]">
               <MaterialIcon name="graphic_eq" filled size={20} />
             </span>
             <span className="text-[15px] font-semibold tracking-tight">TruthVoice</span>
@@ -213,9 +213,9 @@ export default function Home() {
             onClick={() => setShowSettings(true)}
             aria-label="Settings"
             title="Settings"
-            className="m3-glass m3-state-hover flex h-11 w-11 items-center justify-center rounded-full text-[var(--md-on-surface)]"
+            className="m3-glass m3-state-hover flex h-10 w-10 items-center justify-center rounded-full text-[var(--md-on-surface)]"
           >
-            <MaterialIcon name="settings" size={22} />
+            <MaterialIcon name="settings" size={24} />
           </button>
         </div>
       </header>
@@ -263,10 +263,10 @@ export default function Home() {
                   <button
                     type="button"
                     onClick={() => goView("media")}
-                    className="m3-state-hover flex w-[85%] max-w-sm shrink-0 snap-start items-center gap-3.5 m3-glass-card rounded-[28px] p-4 text-left"
+                    className="m3-state-hover flex w-[85%] max-w-sm shrink-0 snap-start items-center gap-3.5 m3-card m3-glass-card p-4 text-left"
                   >
-                    <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]">
-                      <MaterialIcon name="mic" filled size={28} />
+                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]">
+                      <MaterialIcon name="mic" filled size={24} />
                     </span>
                     <span className="min-w-0">
                       <span className="block text-xs text-[var(--md-on-surface-variant)]">Nothing yet</span>
@@ -280,13 +280,13 @@ export default function Home() {
                       key={`${h.at}-${i}`}
                       type="button"
                       onClick={() => pickHistory(i)}
-                      className="m3-state-hover flex w-[85%] max-w-sm shrink-0 snap-start items-center gap-3.5 m3-glass-card rounded-[28px] p-4 text-left"
+                      className="m3-state-hover flex w-[85%] max-w-sm shrink-0 snap-start items-center gap-3.5 m3-card m3-glass-card p-4 text-left"
                     >
                       <span
-                        className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl"
+                        className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl"
                         style={{ backgroundColor: `color-mix(in srgb, ${bandVar(h.band)} 20%, transparent)`, color: bandVar(h.band) }}
                       >
-                        <MaterialIcon name="graphic_eq" filled size={22} />
+                        <MaterialIcon name="graphic_eq" filled size={24} />
                         <span className="mono text-[11px] font-semibold leading-none">{h.score}</span>
                       </span>
                       <span className="min-w-0 flex-1">
@@ -332,7 +332,7 @@ export default function Home() {
                     onChange={(e) => setTranscript(e.target.value)}
                     rows={4}
                     placeholder="Type or paste what was said… e.g. “Um, so I was, like, definitely at home that night, you know?”"
-                    className="w-full resize-y rounded-3xl border border-[var(--md-outline)] bg-transparent px-5 py-4 text-sm leading-relaxed text-[var(--md-on-surface)] outline-none transition focus:border-2 focus:border-[var(--md-primary)]"
+                    className="w-full resize-y rounded-2xl border border-[var(--md-outline)] bg-transparent px-5 py-4 text-sm leading-relaxed text-[var(--md-on-surface)] outline-none transition focus:border-2 focus:border-[var(--md-primary)]"
                   />
                   <p className="mt-1.5 text-xs text-[var(--md-outline)]">Applies to the next clip you add.</p>
                 </div>
@@ -347,8 +347,8 @@ export default function Home() {
               <ResultCard result={result} sourceName={sourceName} audioUrl={audioUrl} onReset={reset} />
             ) : (
               <div className="m3-card m3-glass-card mx-auto max-w-md px-6 py-12 text-center">
-                <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]">
-                  <MaterialIcon name="speed" size={32} />
+                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]">
+                  <MaterialIcon name="speed" size={24} />
                 </span>
                 <h2 className="m3-title mt-4">No result yet</h2>
                 <p className="mt-2 text-sm leading-relaxed text-[var(--md-on-surface-variant)]">
@@ -462,7 +462,7 @@ export default function Home() {
                               active ? "bg-[var(--md-secondary-container)] opacity-100" : "opacity-0 group-hover:bg-[var(--md-surface-container-highest)] group-hover:opacity-100"
                             )}
                           />
-                          <MaterialIcon name={item.icon} filled={active} className={cn("relative text-[22px] transition-colors", active ? "text-[var(--md-on-secondary-container)]" : "text-[var(--md-on-surface-variant)]")} />
+                          <MaterialIcon name={item.icon} filled={active} className={cn("relative text-[24px] transition-colors", active ? "text-[var(--md-on-secondary-container)]" : "text-[var(--md-on-surface-variant)]")} />
                           {item.badge && (
                             <span className="mono absolute right-0.5 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--md-error)] px-1 text-[10px] font-semibold text-[var(--md-on-error)]">
                               {item.badge}

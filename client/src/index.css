@@ -204,7 +204,14 @@
   }
 }
 
-/* M3 shape system: corner scale + full (pill) for primary actions */
+/* THE shape system — only two shapes exist in this app:
+   1. Full (pill/circle): everything you tap — buttons, icon buttons,
+      nav, inputs, progress bars, badges, and the Listen circle.
+   2. Rounded square: everything that holds content — cards/panels at
+      28px (.m3-card), tiles and inner panels at 16px (rounded-2xl).
+   Sizes likewise come from one ladder: 40px icon buttons, 48px play
+   button, 56px content tiles, 176px Listen circle; icons are 24px
+   (20px next to text, 64px inside the Listen circle). */
 .m3-card { border-radius: 28px; }
 .m3-full { border-radius: 9999px; }
 

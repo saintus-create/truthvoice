@@ -97,7 +97,7 @@ export function InputHub({ onFile, onSample, busy, error, onClearError }: Props)
         {/* Drop + browse */}
         <div className="flex flex-col items-center gap-3 text-center">
           <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--md-secondary-container)] text-[var(--md-on-secondary-container)]">
-            <MaterialIcon name="cloud_upload" className="text-[28px]" />
+            <MaterialIcon name="cloud_upload" className="text-[24px]" />
           </span>
           <p className="m3-body text-[var(--md-on-surface)]">
             {dragOver ? "Drop it — we've got it." : <>Drag &amp; drop an audio file anywhere,<br className="hidden sm:block" /> or browse your device</>}

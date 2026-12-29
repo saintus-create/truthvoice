@@ -9,13 +9,13 @@ interface Props {
 }
 
 /**
- * The centerpiece, resized + reshaped to sit comfortably in Material 3:
- * - Idle: a rounded-square FAB (M3 large-FAB shape, 44px corners) in glass,
- *   with a properly proportioned mic + label — no vast empty plate.
- * - Listening: morphs to a circle in primary glass with EQ bars
- *   (Shazam turns blue while listening; here it's Material primary).
+ * The centerpiece is one shape at one size in every state — a circle
+ * (the same "full" shape as every other button in the app):
+ * - Idle: frosted glass circle with mic + label.
+ * - Listening: primary glass circle with EQ bars (Shazam turns blue
+ *   while listening; here it's Material primary).
  * - Analyzing: same circle, breathing, with a spinning progress glyph.
- * Expanding tonal rings echo the button's current shape.
+ * Expanding tonal rings echo the circle.
  */
 export function ListenButton({ mode, elapsed, level, onTap }: Props) {
   const listening = mode === "listening";
@@ -25,7 +25,7 @@ export function ListenButton({ mode, elapsed, level, onTap }: Props) {
 
   return (
     <div className="flex flex-col items-center">
-      <div className="relative flex h-52 w-52 items-center justify-center sm:h-56 sm:w-56">
+      <div className="relative flex h-52 w-52 items-center justify-center">
         {(listening || analyzing) && (
           <>
             <span className="animate-ring absolute inset-3 rounded-full border-2 border-[var(--md-primary)]/40" />
@@ -39,8 +39,8 @@ export function ListenButton({ mode, elapsed, level, onTap }: Props) {
           disabled={analyzing}
           aria-label={listening ? "Stop recording and analyze" : "Tap to listen"}
           className={cn(
-            "relative z-10 flex h-40 w-40 flex-col items-center justify-center gap-1 text-center transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--md-primary)]/50 sm:h-44 sm:w-44",
-            listening || analyzing ? "rounded-full" : "rounded-[44px] hover:scale-[1.03] active:scale-[0.97]",
+            "relative z-10 flex h-44 w-44 flex-col items-center justify-center gap-1 rounded-full text-center transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--md-primary)]/50",
+            !listening && !analyzing ? "hover:scale-[1.03] active:scale-[0.97]" : "",
             listening
               ? "m3-glass-primary text-[var(--md-on-primary)]"
               : analyzing
