@@ -39,10 +39,10 @@ export function ListenButton({ mode, elapsed, level, onTap }: Props) {
           className={cn(
             "m3-elev-3 relative z-10 flex h-56 w-56 flex-col items-center justify-center gap-1 rounded-full text-center transition-all duration-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--md-primary)]/50 sm:h-72 sm:w-72",
             listening
-              ? "bg-[var(--md-primary)] text-[var(--md-on-primary)]"
+              ? "m3-glass-primary text-[var(--md-on-primary)]"
               : analyzing
-                ? "animate-breathe cursor-wait bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]"
-                : "bg-[var(--md-surface-container-high)] text-[var(--md-on-surface)] ring-1 ring-[var(--md-outline-variant)] hover:scale-[1.02] active:scale-[0.985]"
+                ? "animate-breathe cursor-wait bg-[color-mix(in_srgb,var(--md-primary-container)_82%,transparent)] text-[var(--md-on-primary-container)] backdrop-blur-xl"
+                : "m3-glass-disc text-[var(--md-on-surface)] hover:scale-[1.02] active:scale-[0.985]"
           )}
           style={listening ? { transform: `scale(${1 + level * 0.04})` } : undefined}
         >

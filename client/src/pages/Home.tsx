@@ -192,6 +192,12 @@ export default function Home() {
 
   return (
     <div className="relative min-h-dvh bg-[var(--md-surface)] text-[var(--md-on-surface)]">
+      {/* Material glass ambience: soft tonal blobs for the frosted surfaces to refract */}
+      <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
+        <span className="absolute -left-24 top-[12%] h-80 w-80 rounded-full bg-[var(--md-primary)] opacity-[0.16] blur-3xl dark:opacity-[0.22]" />
+        <span className="absolute right-[-6rem] top-[38%] h-96 w-96 rounded-full bg-[var(--md-tertiary)] opacity-[0.13] blur-3xl dark:opacity-[0.18]" />
+        <span className="absolute bottom-[6%] left-[28%] h-72 w-72 rounded-full bg-[var(--md-secondary)] opacity-[0.10] blur-3xl dark:opacity-[0.14]" />
+      </div>
       {/* Minimal top row — like Shazam: small brand left, floating gear right */}
       <header className="sticky top-0 z-30">
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 pt-4 sm:px-5">
@@ -206,7 +212,7 @@ export default function Home() {
             onClick={() => setShowSettings(true)}
             aria-label="Settings"
             title="Settings"
-            className="m3-elev-1 m3-state-hover flex h-11 w-11 items-center justify-center rounded-full bg-[var(--md-surface-container-high)] text-[var(--md-on-surface-variant)] ring-1 ring-[var(--md-outline-variant)]"
+            className="m3-glass m3-state-hover flex h-11 w-11 items-center justify-center rounded-full text-[var(--md-on-surface)]"
           >
             <MaterialIcon name="settings" size={22} />
           </button>
@@ -256,7 +262,7 @@ export default function Home() {
                   <button
                     type="button"
                     onClick={() => goView("media")}
-                    className="m3-state-hover flex w-[85%] max-w-sm shrink-0 snap-start items-center gap-3.5 rounded-[28px] bg-[var(--md-surface-container-low)] p-4 text-left ring-1 ring-[var(--md-outline-variant)]"
+                    className="m3-state-hover flex w-[85%] max-w-sm shrink-0 snap-start items-center gap-3.5 m3-glass-card rounded-[28px] p-4 text-left"
                   >
                     <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]">
                       <MaterialIcon name="mic" filled size={28} />
@@ -273,7 +279,7 @@ export default function Home() {
                       key={`${h.at}-${i}`}
                       type="button"
                       onClick={() => pickHistory(i)}
-                      className="m3-state-hover flex w-[85%] max-w-sm shrink-0 snap-start items-center gap-3.5 rounded-[28px] bg-[var(--md-surface-container-low)] p-4 text-left ring-1 ring-[var(--md-outline-variant)]"
+                      className="m3-state-hover flex w-[85%] max-w-sm shrink-0 snap-start items-center gap-3.5 m3-glass-card rounded-[28px] p-4 text-left"
                     >
                       <span
                         className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl"
@@ -339,7 +345,7 @@ export default function Home() {
             {result ? (
               <ResultCard result={result} sourceName={sourceName} audioUrl={audioUrl} onReset={reset} />
             ) : (
-              <div className="m3-card mx-auto max-w-md bg-[var(--md-surface-container-low)] px-6 py-12 text-center ring-1 ring-[var(--md-outline-variant)]">
+              <div className="m3-card m3-glass-card mx-auto max-w-md px-6 py-12 text-center">
                 <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]">
                   <MaterialIcon name="speed" size={32} />
                 </span>
@@ -383,10 +389,10 @@ export default function Home() {
             role="status"
             aria-live="polite"
             className={cn(
-              "m3-elev-2 pointer-events-auto flex items-center gap-3 rounded-full px-4 py-2.5 ring-1",
+              "pointer-events-auto flex items-center gap-3 rounded-full px-4 py-2.5",
               dialogue.tone === "error"
                 ? "bg-[var(--md-error-container)] text-[var(--md-on-error-container)] ring-[var(--md-error)]/30"
-                : "bg-[var(--md-surface-container-high)] text-[var(--md-on-surface)] ring-[var(--md-outline-variant)]"
+                : "m3-glass text-[var(--md-on-surface)]"
             )}
             style={dialogueColor ? { color: dialogueColor } : undefined}
           >
@@ -410,7 +416,7 @@ export default function Home() {
           </div>
 
           {/* Floating pill navigation bar — Shazam-style, Material inside */}
-          <nav aria-label="Primary" className="m3-elev-3 pointer-events-auto mt-2.5 rounded-full bg-[var(--md-surface-container-high)] ring-1 ring-[var(--md-outline-variant)]">
+          <nav aria-label="Primary" className="m3-glass-strong pointer-events-auto mt-2.5 rounded-full">
             <div className="grid grid-cols-4 px-2 py-1.5">
               {navItems.map((item) => {
                 const active = view === item.id;
@@ -451,7 +457,7 @@ export default function Home() {
       {/* Settings dialog (M3) — opened from the floating gear */}
       {showSettings && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-[2px] sm:items-center" role="dialog" aria-modal="true" aria-label="Settings" onClick={() => setShowSettings(false)}>
-          <div className="m3-card animate-fade-up m-4 w-full max-w-sm bg-[var(--md-surface-container-high)] p-6" onClick={(e) => e.stopPropagation()}>
+          <div className="m3-card m3-glass-strong animate-fade-up m-4 w-full max-w-sm p-6" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <h2 className="m3-headline text-[var(--md-on-surface)]">Settings</h2>
               <button type="button" onClick={() => setShowSettings(false)} aria-label="Close settings" className="m3-full m3-state-hover flex h-10 w-10 items-center justify-center rounded-full text-[var(--md-on-surface-variant)]">
@@ -486,7 +492,7 @@ export default function Home() {
             </div>
             <p className="mt-2 text-xs text-[var(--md-outline)]">Material Design 3 (Material You) color schemes. Your choice is saved on this device.</p>
 
-            <div className="mt-5 flex items-start gap-3 rounded-2xl bg-[var(--md-surface-container)] px-4 py-3">
+            <div className="mt-5 flex items-start gap-3 rounded-2xl bg-[color-mix(in_srgb,var(--md-surface-container)_55%,transparent)] px-4 py-3 ring-1 ring-[var(--md-outline-variant)]/50">
               <MaterialIcon name="verified_user" className="mt-0.5 shrink-0 text-[20px] text-[var(--md-primary)]" />
               <p className="text-sm leading-relaxed text-[var(--md-on-surface-variant)]">
                 <strong className="text-[var(--md-on-surface)]">Private by design.</strong> All analysis happens in your browser — no audio is ever uploaded.

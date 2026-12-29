@@ -53,7 +53,7 @@ export function ResultCard({ result, sourceName, audioUrl, onReset }: Props) {
 
   return (
     <section aria-label="Analysis result" className="animate-fade-up mx-auto w-full max-w-3xl">
-      <div className="m3-card m3-elev-2 overflow-hidden border border-[var(--md-outline-variant)] bg-[var(--md-surface-container-low)]">
+      <div className="m3-card m3-glass-card overflow-hidden">
         {/* Header strip */}
         <div className="flex items-center gap-3 border-b border-[var(--md-outline-variant)] px-5 py-4 sm:px-7">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: `color-mix(in srgb, ${color} 16%, transparent)`, color }}>
@@ -94,7 +94,7 @@ export function ResultCard({ result, sourceName, audioUrl, onReset }: Props) {
 
           {/* Playback */}
           {audioUrl && (
-            <div className="mt-7 rounded-3xl bg-[var(--md-surface-container)] p-4">
+            <div className="mt-7 rounded-3xl bg-[color-mix(in_srgb,var(--md-surface-container)_58%,transparent)] p-4 ring-1 ring-[var(--md-outline-variant)]/50 backdrop-blur-md">
               <div className="flex items-center gap-3">
                 <button
                   type="button"
@@ -116,7 +116,7 @@ export function ResultCard({ result, sourceName, audioUrl, onReset }: Props) {
           )}
 
           {/* Pitch contour */}
-          <div className="mt-4 rounded-3xl bg-[var(--md-surface-container)] p-4">
+          <div className="mt-4 rounded-3xl bg-[color-mix(in_srgb,var(--md-surface-container)_58%,transparent)] p-4 ring-1 ring-[var(--md-outline-variant)]/50 backdrop-blur-md">
             <h3 className="m3-label mb-1 text-[var(--md-on-surface)]">Pitch contour</h3>
             <PitchChart frames={result.frames} result={result} />
           </div>
@@ -125,7 +125,7 @@ export function ResultCard({ result, sourceName, audioUrl, onReset }: Props) {
           <h3 className="m3-label mt-7 uppercase tracking-wider text-[var(--md-on-surface-variant)]">What the voice showed</h3>
           <div className="mt-3 space-y-3">
             {result.indicators.map((ind, i) => (
-              <div key={ind.id} className="animate-fade-up rounded-2xl bg-[var(--md-surface-container)] px-4 py-3.5" style={{ animationDelay: `${i * 90}ms` }}>
+              <div key={ind.id} className="animate-fade-up rounded-2xl bg-[color-mix(in_srgb,var(--md-surface-container)_58%,transparent)] px-4 py-3.5 ring-1 ring-[var(--md-outline-variant)]/40 backdrop-blur-md" style={{ animationDelay: `${i * 90}ms` }}>
                 <div className="flex items-baseline justify-between gap-3">
                   <h4 className="m3-label text-[var(--md-on-surface)]">{ind.label}</h4>
                   <span className="mono text-sm font-medium tabular-nums" style={{ color: indicatorColor(ind.score) }}>{ind.score}<span className="text-[var(--md-outline)]">/100</span></span>

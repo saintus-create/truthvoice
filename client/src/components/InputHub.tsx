@@ -91,7 +91,7 @@ export function InputHub({ onFile, onSample, busy, error, onClearError }: Props)
           "m3-card border-2 border-dashed p-5 transition-colors sm:p-6",
           dragOver
             ? "border-[var(--md-primary)] bg-[var(--md-primary-container)]/40"
-            : "border-[var(--md-outline)] bg-[var(--md-surface-container-low)] hover:border-[var(--md-primary)]/70"
+            : "m3-glass-card border-[var(--md-outline)]/60 hover:border-[var(--md-primary)]/70"
         )}
       >
         {/* Drop + browse */}
