@@ -13,7 +13,7 @@ import { bandVar } from "@/lib/tokens";
 type Phase = "idle" | "listening" | "analyzing" | "result";
 type View = "listen" | "media" | "result" | "history";
 
-interface HistoryItem { name: string; score: number; band: string; bandLabel: string; at: number; result: AnalysisResult; }
+interface HistoryItem { name: string; score: number; band: string; bandLabel: string; at: number; result: AnalysisResult; transcript?: string; }
 const HISTORY_KEY = "truthvoice-history-v1";
 
 function loadHistory(): HistoryItem[] {
@@ -40,6 +40,7 @@ export default function Home() {
   const [phase, setPhase] = useState<Phase>("idle");
   const [view, setView] = useState<View>("listen");
   const [result, setResult] = useState<AnalysisResult | null>(null);
+  const [reviewSessionId, setReviewSessionId] = useState(0);
   const [sourceName, setSourceName] = useState("");
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -71,10 +72,11 @@ export default function Home() {
 
       setAudioUrl((prev) => { if (prev) URL.revokeObjectURL(prev); return url; });
       setResult(res);
+      setReviewSessionId((id) => id + 1);
       setSourceName(name);
       setPhase("result");
       setHistory((h) => {
-        const next = [{ name, score: res.score, band: res.band, bandLabel: res.bandLabel, at: Date.now(), result: res }, ...h].slice(0, 8);
+        const next = [{ name, score: res.score, band: res.band, bandLabel: res.bandLabel, at: Date.now(), result: res, transcript }, ...h].slice(0, 8);
         try { localStorage.setItem(HISTORY_KEY, JSON.stringify(next)); } catch { /* private mode */ }
         return next;
       });
@@ -124,7 +126,9 @@ export default function Home() {
     const h = history[i];
     if (!h) return;
     setResult(h.result);
+    setReviewSessionId((id) => id + 1);
     setSourceName(h.name);
+    setTranscript(h.transcript ?? "");
     setAudioUrl(null);
     setPhase("result");
     setView("result");
@@ -236,8 +240,8 @@ export default function Home() {
               </h1>
               <p className="mx-auto mt-2 max-w-sm text-sm text-[var(--md-on-surface-variant)]">
                 {phase === "listening"
-                  ? "Speak naturally — we're reading pitch, tremor & pauses."
-                  : "Is this voice telling the truth? We'll read its stress patterns."}
+                  ? "Speak naturally — the recording stays on your device."
+                  : "Review spoken claims against evidence. Voice stress is not a truth test."}
               </p>
             </div>
 
@@ -317,7 +321,7 @@ export default function Home() {
                 className="m3-label flex items-center gap-1.5 text-[var(--md-on-surface-variant)] transition hover:text-[var(--md-on-surface)]"
               >
                 <MaterialIcon name="expand_more" className={cn("tv-icon-sm transition-transform", showTranscript && "rotate-180")} />
-                Add a transcript <span className="font-normal text-[var(--md-outline)]">(optional — adds filler-word analysis)</span>
+                Add a transcript <span className="font-normal text-[var(--md-outline)]">(optional — enables statement review and filler counts)</span>
               </button>
               {showTranscript && (
                 <div className="animate-fade-up mt-3">
@@ -330,7 +334,7 @@ export default function Home() {
                     placeholder="Type or paste what was said… e.g. “Um, so I was, like, definitely at home that night, you know?”"
                     className="w-full resize-y rounded-tv-inner border border-[var(--md-outline)] bg-transparent px-5 py-4 text-sm leading-relaxed text-[var(--md-on-surface)] outline-none transition focus:border-2 focus:border-[var(--md-primary)]"
                   />
-                  <p className="mt-1.5 text-xs text-[var(--md-outline)]">Applies to the next clip you add.</p>
+                  <p className="mt-1.5 text-xs text-[var(--md-outline)]">Applies to the next clip. On the result screen, edit each statement and compare it with your sources.</p>
                 </div>
               )}
             </div>
@@ -340,7 +344,7 @@ export default function Home() {
         {view === "result" && (
           <div className="animate-fade-up pt-4">
             {result ? (
-              <ResultCard result={result} sourceName={sourceName} audioUrl={audioUrl} onReset={reset} />
+              <ResultCard key={reviewSessionId} result={result} sourceName={sourceName} audioUrl={audioUrl} transcript={transcript} onReset={reset} />
             ) : (
               <div className="m3-card m3-glass-card mx-auto max-w-md px-6 py-12 text-center">
                 <span className="mx-auto flex size-tv-tile items-center justify-center rounded-full bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]">
@@ -348,7 +352,7 @@ export default function Home() {
                 </span>
                 <h2 className="m3-title mt-4">No result yet</h2>
                 <p className="mt-2 text-sm leading-relaxed text-[var(--md-on-surface-variant)]">
-                  Listen to a voice or add a clip, and the verdict card will appear right here.
+                  Listen to a voice or add a clip, then review its statements and evidence here.
                 </p>
                 <div className="mt-5 flex justify-center gap-2">
                   <button type="button" onClick={() => goView("listen")} className="m3-full bg-[var(--md-primary)] px-5 py-2.5 text-sm font-medium text-[var(--md-on-primary)] transition hover:brightness-110">
@@ -372,8 +376,7 @@ export default function Home() {
               <p className="mt-6 text-center text-sm text-[var(--md-outline)]">Nothing here yet. Your first analysis will show up here.</p>
             )}
             <p className="mx-auto mt-10 max-w-2xl text-center text-xs leading-relaxed text-[var(--md-on-surface-variant)]">
-              TruthVoice explores vocal <em>stress</em> patterns only. Decades of research show voice stress is <strong>not</strong> a
-              reliable lie detector — stress has many innocent causes, and calm liars exist. Use it for curiosity and conversation, never as proof about a person.
+              TruthVoice organizes spoken statements and reviewer-supplied evidence; it does not determine a speaker’s intent. Acoustic stress patterns are shown separately and cannot verify whether a claim is true.
             </p>
           </div>
         )}

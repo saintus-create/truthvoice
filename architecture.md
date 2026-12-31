@@ -1,35 +1,35 @@
 # TruthVoice — Architecture
 
 ## Product
-Browser-based lie-detecting audio app (exploratory vocal-stress analyzer). Records or accepts audio through multiple clean input methods, visualizes waveform + pitch contour, and computes vocal stress indicators (pitch variability, jitter/tremor, volume shifts, hesitation/pauses, spectral tension, filler words when a transcript is supplied). Presents a 0–100 stress score with plain-language bands and a prominent disclaimer: this is **not** a scientific polygraph and cannot determine whether someone is lying. All processing is 100% on-device (Web Audio API); no audio leaves the browser.
+TruthVoice is a privacy-first, browser-based statement-review tool for audio. Its primary workflow organizes transcript statements, user-supplied evidence, and possible internal wording discrepancies. It cannot infer a speaker's intent or determine truth from voice. The existing acoustic engine remains an explicitly separate stress-pattern readout and is never treated as evidence of deception. Audio, transcript, and review data remain in the browser; there is no server, database, or account flow.
 
-## Input methods (user-requested, multiple neat & clean ways)
-1. **Live record** — microphone via `getUserMedia` + `MediaRecorder`, with live waveform (AnalyserNode), timer, pause-safe stop.
-2. **Drag & drop** — global drop overlay + hero dropzone (files dropped anywhere on the page).
-3. **Browse / upload** — file picker, accepts `audio/*` and common video containers (extracts audio track via `decodeAudioData`).
-4. **Paste a link (URL)** — fetch audio from a URL the user pastes; CORS failures surface a helpful hint to download then drop the file.
-5. **Paste from clipboard** — global Ctrl+V / Cmd+V handler captures copied audio files; button uses Clipboard API where permitted.
-6. **Built-in samples** — two synthesized clips generated in-browser (calm steady vs. stressed trembling) so anyone can try instantly with no mic/file.
-7. **Optional transcript** — textarea for filler/hedge-word analysis (um, uh, like, maybe…).
+## Input methods
+1. **Live record** — microphone via `getUserMedia` + `MediaRecorder`, with live waveform and timer.
+2. **Drag & drop** — global drop overlay and hero dropzone.
+3. **Browse / upload** — file picker for audio and supported video containers (audio decoded via Web Audio).
+4. **Paste a link** — fetch the supplied media URL; explain CORS failures.
+5. **Paste from clipboard** — capture copied audio files where permitted.
+6. **Built-in samples** — synthesized calm/stressed demo clips.
+7. **Optional transcript** — supplied manually; used for filler counts and the statement-review ledger. There is no speech-to-text upload or transcription service.
 
-## Analysis (`client/src/lib/audioAnalysis.ts`, v2 calibrated engine)
-- Decode with `AudioContext.decodeAudioData` (offline copy resampled to 16 kHz mono).
-- Frames at 10 ms hop / 45 ms window: RMS, ZCR, Hann FFT features.
-- Pitch via YIN (CMNDF + parabolic interpolation) with per-frame confidence — replaces raw autocorrelation.
-- Glottal-cycle segmentation on voiced runs → true Praat-style jitter local % and shimmer local % (clinical cut-offs 1.04% / 3.81%).
-- Voice quality: CPP (real cepstrum, local-baseline prominence) and HNR (autocorrelation-peak). Spectral tilt (low/high band energy), centroid.
-- Prosody/timing: F0 median/range/variability (semitones), 4–12 Hz tremor-band modulation of F0, pause structure, syllable-nucleus speech rate, recording SNR.
-- Scoring: per-feature logistic evidence anchored to published norms (not linear ramps), weighted by evidence strength for acute stress (F0 elevation strongest; hesitation weakest). Composite 0–100 → Calm (0–34), Mixed (35–64), Elevated (65–100), always shown with an uncertainty interval from voiced amount + SNR + missing features. Each indicator displays its measured value; a raw "Measured acoustics" panel exposes un-scored values.
-- Honest limit (documented in code + UI): voice-stress acoustics measure arousal/tension, not deception; controlled studies show commercial VSA at chance for lie detection.
-- Pitch contour + waveform data returned for canvas rendering.
+## Statement evidence review (`client/src/lib/statementReview.ts`, `client/src/components/StatementReview.tsx`)
+- Convert supplied text into editable statement lines at newlines and sentence boundaries; users may edit, add, or remove lines.
+- Keep per-statement evidence status (`unreviewed`, `supported`, `challenged`, `mixed`, `insufficient`), a source/reference URL or label, and reviewer notes in React state only.
+- Deterministically look for possible discrepancies between lines only when substantive words strongly overlap and an explicit negation or numeric detail differs. Explain that these are prompts for human review, not proof of contradiction or deception.
+- Let the user explicitly export the local ledger as JSON. Do not automatically save transcripts/annotations or send them to a service. Export must contain no audio data and should be clearly user-initiated.
+- No automated source lookup, credibility scoring, truth probability, or accusation language. “Supported” and “challenged” describe the supplied evidence record only.
 
-## Design — Signal Noir
-- **Movement:** dark instrument-panel / oscilloscope aesthetic, analytical not forensic.
-- **Principles:** signal-first visuals, restrained teal-on-ink, honest uncertainty labeling, one-thumb mobile friendly.
-- **Color:** ink `#0D1420`/`#151C2C`, signal teal `#42D6C4` (signature), amber `#FFB454` mixed, coral `#FF786F` elevated.
-- **Typography:** IBM Plex Sans (UI) + IBM Plex Mono (readouts).
-- **Signature elements:** live waveform canvas, pitch-contour chart, radial stress gauge, indicator bars.
-- **Brand essence:** “Hear the stress, not the verdict.” — calm, curious, honest.
+## Acoustic analysis (`client/src/lib/audioAnalysis.ts`)
+- Decode with `AudioContext.decodeAudioData` and resample to 16 kHz mono.
+- 10 ms hop / 45 ms frames: RMS, zero-crossing rate, and Hann-windowed spectral features.
+- YIN pitch tracker with per-frame confidence; cycle-to-cycle jitter/shimmer estimates; CPP, HNR, spectral tilt, centroid, pitch range/variability, tremor-band modulation, pause structure, speech-rate estimate, and SNR.
+- Preserve the existing 0–100 heuristic stress-pattern estimate and clearly label its non-probabilistic range and recording-quality note. The scoring is exploratory, not validated as a stress, clinical, forensic, or deception measure. Acoustic values cannot imply that a statement is true or false and must not feed statement evidence statuses.
+- Render waveform and pitch contour. Keep the stress panel visually subordinate to the claim/evidence workflow and repeat the limitation near the readout.
 
-## Stack
-Static Vite/React SPA (`web-db-user` template, server/db disabled — analysis is client-only). History of past results (metadata only) in `localStorage`.
+## Design — existing monochrome Material system
+- Preserve the app's established tokenized Material layout, monochrome palette, and softened shadows.
+- Give each transcript line a clean, compact evidence card with status, source, and notes; reserve warning styling for potential discrepancies and maintain clear mobile touch targets.
+- Use neutral, descriptive labels (“Evidence review”, “Possible discrepancy”, “Vocal stress patterns”) rather than forensic or accusatory language.
+
+## Stack and persistence
+Static Vite/React SPA, server and database disabled. Audio analysis and statement comparison are client-side. Acoustic history metadata remains in `localStorage`; statement ledgers are transient React state until explicitly exported.

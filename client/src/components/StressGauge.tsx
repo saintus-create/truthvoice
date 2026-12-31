@@ -35,12 +35,12 @@ export function StressGauge({ result }: { result: AnalysisResult }) {
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-6xl font-medium tabular-nums" style={{ color }}>{shown}</span>
-        <span className="mono mt-1 text-tv-caption tracking-[0.22em] text-[var(--md-on-surface-variant)]">STRESS SCORE</span>
+        <span className="mono mt-1 text-tv-caption tracking-[0.22em] text-[var(--md-on-surface-variant)]">STRESS-LIKE SCORE</span>
         <span className="m3-full mt-1.5 px-3 py-1 text-sm font-medium" style={{ backgroundColor: `color-mix(in srgb, ${color} 18%, transparent)`, color }}>
           {result.bandLabel}
         </span>
         <span className="mono mt-1.5 text-xs tabular-nums text-[var(--md-outline)]">
-          likely {result.scoreLo}–{result.scoreHi}
+          heuristic range {result.scoreLo}–{result.scoreHi}
         </span>
       </div>
     </div>

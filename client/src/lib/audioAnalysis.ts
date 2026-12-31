@@ -1,40 +1,31 @@
 /* On-device vocal-stress acoustics. Everything runs in the browser with the
    Web Audio API — audio is never uploaded anywhere.
 
-   METHOD (v2 — calibrated acoustic engine)
-   This is a measurement instrument, not a guess-machine:
+   METHOD (experimental acoustic feature extraction)
+   This implementation extracts audio features and applies an unvalidated
+   heuristic summary; it is not a clinical measurement instrument:
    1. Frame extraction at 10 ms hop / 45 ms window: RMS, zero-crossing rate,
       spectral features from a Hann-windowed FFT.
    2. Pitch via YIN (cumulative-mean normalised difference function with
       parabolic interpolation) — far more robust than raw autocorrelation,
       with a periodicity confidence per frame.
-   3. Glottal-cycle segmentation on voiced runs (pitch-synchronous): true
-      Praat-style jitter (cycle-to-cycle period perturbation) and shimmer
-      (cycle-to-cycle amplitude perturbation), measured on consecutive
-      cycles inside steady voiced runs — exactly how clinical voice labs
-      define them. Normative cut-offs: jitter local < 1.04%, shimmer local
-      < 3.81% (Praat; sustained-vowel norms, used here as reference anchors).
-   4. Voice quality: cepstral peak prominence (CPP) per voiced frame and
-      harmonics-to-noise ratio (HNR) from the autocorrelation peak —
-      lower CPP / HNR = breathier, tenser phonation. CPP norms for healthy
-      speech sit roughly in the mid-teens to low-20s dB (Murton et al. 2020;
-      Buckley et al. 2023) and fall with dysphonia/tension.
+   3. Estimate cycle-to-cycle pitch-period and amplitude variation on detected
+      voiced segments. These estimates depend on segmentation and recording
+      quality; they are not clinical jitter/shimmer measurements.
+   4. Extract CPP and HNR as signal descriptors. Their values depend on speech,
+      windowing, channel and noise; they are not interpreted as emotion or health.
    5. Prosody & timing: F0 level relative to the speaker's own range,
       F0 variability, tremor-band (4–12 Hz) modulation energy in the F0 and
       amplitude contours, speech rate and pause structure from the energy
       contour, spectral tilt (H1–H2 style balance) and centroid.
-   6. Scoring: each feature is mapped through a logistic anchored to
-      published normative values (not arbitrary linear ramps), weighted by
-      the strength of evidence linking it to acute stress arousal
-      (F0 rise: strong, replicated in meta-analysis; perturbation: moderate;
-      hesitation: weak/context-dependent). The composite carries an
-      uncertainty interval derived from clip length, voiced amount and
-      recording SNR — longer, cleaner clips get tighter intervals.
+   6. Scoring: feature weights and anchors are exploratory heuristics, not
+      calibrated or validated against stress or deception labels. The displayed
+      range is a rough function of duration, voiced amount and SNR; it is not a
+      statistical confidence interval or probability.
 
-   HONEST LIMITS: no acoustic feature — ours included — detects deception.
-   Controlled studies of commercial voice-stress analysers perform at
-   chance for lie/truth discrimination. This engine measures vocal stress
-   acoustics; it cannot, and does not claim to, prove anyone is lying. */
+   LIMITS: no acoustic feature establishes truth or intent. This app's
+   stress-pattern score and measurements are exploratory and not validated
+   for clinical, forensic or deception-detection use. */
 
 export interface PitchFrame {
   t: number; // seconds
@@ -51,15 +42,15 @@ export interface Indicator {
   id: string;
   label: string;
   score: number; // 0-100, higher = more stress-like
-  /** Measured value in real units, e.g. "1.8% jitter" — shown verbatim. */
+  /** Display value in measured or derived units, shown verbatim. */
   value: string;
   detail: string;
   hint: string;
 }
 
 export interface AnalysisResult {
-  score: number; // 0-100 overall stress estimate
-  /** 80% uncertainty interval around the score. */
+  score: number; // 0-100 exploratory stress-pattern score
+  /** Heuristic score range; not a statistical confidence interval. */
   scoreLo: number;
   scoreHi: number;
   band: "calm" | "mixed" | "elevated";
@@ -72,8 +63,8 @@ export interface AnalysisResult {
   voicedRatio: number; // 0..1
   pitchMean: number; // Hz
   fillerPer100: number | null;
-  confidence: "low" | "medium" | "high";
-  /** Measured acoustic summary (real units) for the detail readout. */
+  signalQuality: "low" | "medium" | "high";
+  /** Measured or derived acoustic summary for the detail readout. */
   measures: {
     f0Median: number; // Hz
     f0P10: number;
@@ -81,7 +72,7 @@ export interface AnalysisResult {
     f0SdSemis: number; // semitones
     jitterLocal: number | null; // % (Praat-style, cycle-to-cycle)
     shimmerLocal: number | null; // % (Praat-style, cycle-to-cycle)
-    cppMedian: number | null; // dB
+    cppMedian: number | null; // approximate dB-like scale; uncalibrated
     hnrMedian: number | null; // dB
     tiltDb: number | null; // low-band vs high-band energy balance (dB)
     tremorAmp: number; // semitones, 4-12 Hz band
@@ -266,13 +257,12 @@ function spectralFeatures(x: Float32Array, sr: number): { centroid: number; tilt
     else if (f >= 3000 && f < 6000) highE += m * m;
   }
   const centroid = sum > 0 ? wsum / sum : 0;
-  // Spectral tilt: low-band vs high-band energy (dB). Flatter (higher) = tenser/brighter.
+  // Spectral tilt: low-band vs high-band energy (dB); this is a brightness descriptor.
   const tiltDb = lowE > 0 && highE > 0 ? 10 * Math.log10(lowE / highE) : 0;
 
   // CPP: real cepstrum (IFFT of log magnitude), peak prominence in the
   // quefrency range for 60–400 Hz against a regression baseline, in dB.
-  // Healthy speech: ~15–25 dB. Computed on the unwindowed-spectrum log-mag
-  // with proper IFFT scaling (conjugate trick).
+  // Computed on the unwindowed-spectrum log magnitude with IFFT scaling.
   const logMag = new Float32Array(FFT_N);
   for (let k = 0; k < half; k++) logMag[k] = Math.log10(mag[k] + 1e-12) * 20; // dB magnitude
   for (let k = 1; k < half; k++) logMag[FFT_N - k] = logMag[k];
@@ -288,17 +278,14 @@ function spectralFeatures(x: Float32Array, sr: number): { centroid: number; tilt
   for (let q = qMin; q <= qMax; q++) if (cep[q] > peakV) { peakV = cep[q]; peakQ = q; }
   let cpp = 0;
   if (peakQ > 0) {
-    // Prominence against a LOCAL baseline (median of cepstrum ±40 bins
-    // around the peak, excluding the peak region) — global regression
-    // flattens the peak when the cepstrum decays steeply. Clinical CPP
-    // (Heman-Ackah et al.) regresses over the quefrency range; the local
-    // variant tracks it closely and is stabler on short windows.
+    // Prominence against a local median baseline around the peak, excluding
+    // the peak region. This short-window descriptor is not standard clinical CPP.
     const lo = Math.max(qMin, peakQ - 45), hi = Math.min(qMax, peakQ + 45);
     const neigh: number[] = [];
     for (let q = lo; q <= hi; q++) if (Math.abs(q - peakQ) > 4) neigh.push(cep[q]);
     neigh.sort((a, b) => a - b);
     const base = neigh.length ? neigh[Math.floor(neigh.length / 2)] : 0;
-    cpp = Math.max(0, (peakV - base) * 6); // cepstral units → dB-like scale (calibrated on synth tones: clean periodic ≈ 15–22)
+    cpp = Math.max(0, (peakV - base) * 6); // cepstral units → dB-like scale; sanity-checked on synthetic tones only
   }
 
   // HNR from normalised autocorrelation peak at the YIN lag (approx via cepstral peak is messy;
@@ -332,8 +319,8 @@ function spectralFeatures(x: Float32Array, sr: number): { centroid: number; tilt
  * per-frame F0 track, then measure:
  *  - jitter local %: mean |T_i − T_{i+1}| / mean(T) × 100
  *  - shimmer local %: mean |A_i − A_{i+1}| / mean(A) × 100
- * Only runs ≥ 3 cycles with stable pitch contribute. This is the clinical
- * definition — not frame-to-frame pitch steps.
+ * Only runs ≥ 3 cycles with stable pitch contribute. These are cycle-to-cycle
+ * estimates, not validated clinical measurements.
  */
 function cyclePerturbation(
   data: Float32Array,
@@ -572,76 +559,67 @@ export function analyzeSamples(data: Float32Array, sr: number, transcript: strin
   };
 
   if (voiced.length >= 8 && pitchMean > 0) {
-    // F0 elevation vs the speaker's own low range (P10): acute stress raises
-    // F0 — the most replicated acoustic stress correlate (meta-analyses 2025).
-    // Typical speaking F0 sits ~2–5 semitones above the floor; sustained
-    // elevation above ~7 st with high median relative to range = arousal.
+    // Relative pitch is used as an exploratory feature, not a stress or intent
+    // measurement; speaking style, emotion and recording conditions all matter.
     const elevSt = 12 * Math.log2((f0Median || 1) / (f0P10 || 1));
     add("f0Level", "Pitch elevation", evidence(elevSt, 3.2, 1.1),
       `median ${Math.round(f0Median)} Hz`,
-      `Your typical pitch sat ${elevSt.toFixed(1)} semitones above the bottom of your range (${Math.round(f0P10)}–${Math.round(f0P90)} Hz). Stress reliably pushes pitch up.`,
-      "The most replicated voice-stress signal — but excitement, loud rooms and talking over noise do the same.", 0.24);
+      `Your typical pitch sat ${elevSt.toFixed(1)} semitones above the bottom of your measured range (${Math.round(f0P10)}–${Math.round(f0P90)} Hz).`,
+      "Pitch varies with voice, emotion, emphasis and recording conditions; it does not identify a cause.", 0.24);
 
     add("f0Var", "Pitch variability", evidence(f0SdSemis, 2.2, 0.9),
       `±${f0SdSemis.toFixed(1)} st`,
-      `Pitch varied by about ±${f0SdSemis.toFixed(1)} semitones (steady conversational speech is usually under ~2).`,
-      "Flat pitch can mean monotone or exhaustion; wild swings can mean agitation — context decides.", 0.13);
+      `Pitch varied by about ±${f0SdSemis.toFixed(1)} semitones in this clip.`,
+      "Variation can reflect speaking style, emphasis, emotion or tracking noise; it does not reveal intent.", 0.13);
 
     if (jitterLocal !== null) {
-      // Praat normative cut-off: jitter local < 1.04% on sustained vowels.
-      // Connected speech runs higher; anchor mid at the clinical cut-off.
+      // This estimate is not directly comparable to a clinical voice-lab test.
       add("jitter", "Pitch jitter", evidence(jitterLocal, 1.04, 0.55),
         `${jitterLocal.toFixed(2)}%`,
-        `Cycle-to-cycle pitch period changed by ${jitterLocal.toFixed(2)}% on average (clinical cut-off ≈1.04%).`,
-        "Measured on individual glottal cycles, like a voice lab. Colds, tiredness and noisy recordings inflate it.", 0.15);
+        `The estimated cycle-to-cycle pitch-period variation was ${jitterLocal.toFixed(2)}% in this clip.`,
+        "Speech content, cycle detection and recording quality affect this estimate; it is not a lab result.", 0.15);
     }
 
     if (shimmerLocal !== null) {
-      // Praat normative cut-off: shimmer local < 3.81%.
       add("shimmer", "Volume shimmer", evidence(shimmerLocal, 3.81, 2.4),
         `${shimmerLocal.toFixed(1)}%`,
-        `Cycle-to-cycle loudness changed by ${shimmerLocal.toFixed(1)}% (clinical cut-off ≈3.81%).`,
-        "Unsteady loudness often tracks tension — and poor microphone distance. Best on a close, steady mic.", 0.12);
+        `The estimated cycle-to-cycle amplitude variation was ${shimmerLocal.toFixed(1)}% in this clip.`,
+        "Speech content, cycle detection and microphone distance affect this estimate; it is not a lab result.", 0.12);
     }
 
     if (cppMedian !== null) {
-      // Our short-window CPP runs below clinical long-window values
-      // (healthy connected speech ≈ 7–10 on this scale, tense/breathy
-      // ≈ 3–5). Anchor mid accordingly: evidence rises as CPP falls.
       add("cpp", "Voice quality (CPP)", evidence(7.5 - cppMedian, 1.2, 1.1),
-        `${cppMedian.toFixed(1)} dB`,
-        `Cepstral peak prominence of ${cppMedian.toFixed(1)} dB — lower means tenser, less periodic phonation (healthy speech typically reads higher).`,
-        "CPP is the measure speech clinics trust most. Room echo and cheap mics lower it too.", 0.16);
+        `${cppMedian.toFixed(1)} dB-like`,
+        `Cepstral peak prominence was estimated at ${cppMedian.toFixed(1)} dB-like by this short-window analysis.`,
+        "CPP is a signal descriptor affected by speech and recording conditions; it is not a diagnosis or reliable stress reading.", 0.16);
     }
 
     if (hnrMedian !== null) {
-      add("hnr", "Breathiness (HNR)", evidence(18 - hnrMedian, 10, 5),
+      add("hnr", "Harmonic-to-noise ratio (HNR)", evidence(18 - hnrMedian, 10, 5),
         `${hnrMedian.toFixed(1)} dB`,
-        `Harmonics stood ${hnrMedian.toFixed(1)} dB above the noise in your voice (healthy voices are usually well above 15 dB).`,
-        "A breathy, strained edge lowers this. So does background noise — a quiet room reads cleaner.", 0.08);
-
+        `The estimated harmonic-to-noise ratio was ${hnrMedian.toFixed(1)} dB in the sampled frames.`,
+        "Background noise, reverberation and speech content affect this value; it does not identify a cause.", 0.08);
     }
 
-    add("tremor", "Vocal tremor", evidence(tremorAmp, 0.22, 0.12),
+    add("tremor", "Pitch modulation (4–12 Hz)", evidence(tremorAmp, 0.22, 0.12),
       `${tremorAmp.toFixed(2)} st`,
-      `A fine ${tremorAmp.toFixed(2)}-semitone shake at tremor frequencies (4–12 Hz) rode on your pitch.`,
-      "Tremor shows up with tension, caffeine, fatigue and cold — it is not specific to lying.", 0.12);
+      `The analysis estimated ${tremorAmp.toFixed(2)} semitones of pitch modulation in the 4–12 Hz band.`,
+      "Short clips and pitch-tracking errors can affect this estimate; it does not establish tremor or intent.", 0.12);
 
     if (tiltDb !== null) {
-      // Flatter spectral tilt (more high-frequency energy) = pressed, tense voice.
-      add("tilt", "Vocal tension (brightness)", evidence(18 - tiltDb, 0, 6),
+      add("tilt", "Spectral brightness", evidence(18 - tiltDb, 0, 6),
         `${tiltDb.toFixed(1)} dB`,
-        `Brightness balance measured ${tiltDb.toFixed(1)} dB (low vs high frequencies). Tense, pressed voices push more energy up high.`,
-        "Speaking up naturally brightens the voice. Phone microphones and EQ change this a lot.", 0.10);
+        `The low-to-high frequency brightness balance measured ${tiltDb.toFixed(1)} dB in this clip.`,
+        "Speaking style, microphone, room and equalization affect brightness; it is not a direct measure of tension.", 0.10);
 
     }
 
     // Hesitation: weak, context-dependent evidence — deliberately low weight.
     const hesScore = clamp(evidence(pausesPerMin, 9, 4) * 0.6 + evidence(silenceRatio, 0.62, 0.12) * 0.4, 2, 98);
-    add("hesitation", "Hesitation & pauses", hesScore,
+    add("hesitation", "Pauses", hesScore,
       `${longPauses} long pause${longPauses === 1 ? "" : "s"}`,
       `${longPauses} pauses over 0.4 s (${pausesPerMin.toFixed(1)}/min) and ${Math.round(silenceRatio * 100)}% silence overall.`,
-      "Thinking, searching for words and careful phrasing all pause. Weakest signal here — weighted least.", 0.06);
+      "Pauses can reflect thinking, careful phrasing, natural rhythm or recording gaps; they do not show intent.", 0.06);
   }
 
   // Optional transcript filler analysis
@@ -655,13 +633,13 @@ export function analyzeSamples(data: Float32Array, sr: number, transcript: strin
     add("filler", "Filler & hedge words", evidence(fillerPer100, 6, 3),
       `${fillerPer100.toFixed(1)}/100 words`,
       `${count} filler/hedge word${count === 1 ? "" : "s"} in ${words.length} words (${fillerPer100.toFixed(1)} per 100).`,
-      "Heavy hedging can signal uncertainty — or just how someone talks. Only counts with a transcript.", 0.04);
+      "This counts word occurrences, not whether a speaker is uncertain; it only runs when a transcript is supplied.", 0.04);
   }
 
   const totalW = indicators.reduce((s, i) => s + (weights[i.id] ?? 0), 0) || 1;
   const score = Math.round(clamp(indicators.reduce((s, i) => s + i.score * (weights[i.id] ?? 0), 0) / totalW, 3, 97));
 
-  /* ----- uncertainty: longer, cleaner, more-voiced clips → tighter ----- */
+  /* ----- heuristic range: clip duration and recording characteristics ----- */
   const voicedSec = duration * voicedRatio;
   let halfWidth = 16;
   halfWidth -= clamp(voicedSec, 0, 30) * 0.35; // more voiced speech, tighter
@@ -672,20 +650,20 @@ export function analyzeSamples(data: Float32Array, sr: number, transcript: strin
   const scoreHi = Math.round(clamp(score + halfWidth, 0, 100));
 
   const band: AnalysisResult["band"] = score <= 34 ? "calm" : score <= 64 ? "mixed" : "elevated";
-  const bandLabel = band === "calm" ? "Calm pattern" : band === "mixed" ? "Mixed signals" : "Elevated stress";
+  const bandLabel = band === "calm" ? "Fewer stress-like patterns" : band === "mixed" ? "Mixed stress-like patterns" : "More stress-like patterns";
   const bandBlurb =
     band === "calm"
-      ? "The measured acoustics look relaxed and steady. Nothing here stands out as stressed."
+      ? "The measured acoustics look relatively steady in this clip."
       : band === "mixed"
-        ? "Some stress-like acoustics are present, but they're mild and could be nerves, tiredness, excitement, or the topic itself."
-        : "Several stress-like patterns measured together — raised pitch, perturbation, tenser voice quality. That can accompany deception, but also fear, embarrassment, illness, or simply being put on the spot.";
+        ? "Some stress-like acoustic patterns are present. They may reflect nerves, tiredness, excitement, the topic, or other context."
+        : "Several stress-like acoustic patterns were measured together. Many emotional, physical, speaking, and recording conditions can produce them.";
 
-  const confidence: AnalysisResult["confidence"] =
+  const signalQuality: AnalysisResult["signalQuality"] =
     duration >= 8 && voicedRatio >= 0.35 && voiced.length >= 60 && snrDb >= 15 ? "high" : duration >= 3.5 && voicedRatio >= 0.2 ? "medium" : "low";
 
   return {
     score, scoreLo, scoreHi, band, bandLabel, bandBlurb, indicators, frames, waveformPeaks: peaks,
-    duration, voicedRatio, pitchMean, fillerPer100, confidence,
+    duration, voicedRatio, pitchMean, fillerPer100, signalQuality,
     measures: {
       f0Median, f0P10, f0P90, f0SdSemis, jitterLocal, shimmerLocal, cppMedian, hnrMedian, tiltDb,
       tremorAmp, speechRateWps, longPauses, snrDb: Math.round(snrDb),
